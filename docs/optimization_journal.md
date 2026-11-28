@@ -544,16 +544,6 @@ ones, and moves them to the entries.
   (7-16 requetes comptees), cle 3 ~44. Plus de jobs jetes file pleine (1 seul, echec de telechargement).
   Pas de palier aujourd'hui (palier 3 a mesurer). Durees par etape loguees depuis 11-18 00:07 : somme demain.
 
-### 2026-11-17 - fins sur une question sans reponse, verdict irl_dialogue_v1, palier Gemini 3
-
-- Gaming : coherence 3/4 bonnes, 1 finit sur une question nouvelle ("What do we think about mid boss?",
-  3e fois depuis le 11-11) : la fin recule a la phrase d'avant (trimming._past_question, test).
-  gaming_tight_start_v1 : 0 mesure. Concurrents : hits = reaction a un evenement sur soi, flops = compilations.
-- IRL : coherence 4/4 correctes (une de 42 s). irl_dialogue_v1 perdu (retention 47.7 vs 63.0), retire ;
-  irl_short_v1 lance (15-25 s). irl_cold_open_v1 mitige (retention B 75 vs 51, perf -0.5 vs -0.3) : on attend.
-- Debit 12 VOD/24h (12 hier, palier 2 sans effet visible), 38 jobs jetes (65) ; Gemini ~162 requetes a 23h UTC,
-  cle 3 a 33, 2 renvois. Palier 3 : MAX_QUEUED_JOBS 40 -> 50. Selection Gemini garde 0-3 moments/25 : a suivre.
-
 ### 2026-11-21 - owner: the app is sometimes closed on purpose
 
 - The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
@@ -585,8 +575,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-16)
+### earlier (2026-10-23 to 2026-11-17)
 
+- 11-17 : fins sur une question nouvelle corrigees (_past_question), irl_dialogue_v1 perdu, MAX_QUEUED_JOBS 40 -> 50.
 - 11-16 : debuts en plein sujet corriges (_settled_start), gaming_interaction_v1 perdu, VOD_WORKERS 2 -> 3.
 - 11-14 : fins sur un fragment de la scene suivante ("There's no quest. Oh") corrigees (_settled_end).
 - 10-23 baseline : gaming 66 mesures, IRL 0 ; tests titres lances (perdus ensuite). 10-24 test
