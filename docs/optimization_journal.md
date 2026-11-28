@@ -33,6 +33,8 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Production 7 j (2026-11-29) : <25s 8 pub/3 res/22 jetes (67 % jetes) vs >40s 41/11/72, 25-40s 23/12/21 ;
+  Rainbow Six 3/11/17 ; ~45 % des moments retenus jugés incomplets au trim. Pas encore assez net pour ne plus rendre <25s.
 - VERDICT gaming_tight_start_v1 (2026-11-24) : B gagne (perf 0.3 vs -0.1, retention 44.2 vs 40.1, vues 969 vs
   518 ; B 31 Shorts/16 VOD, A 22/10 ; B devant chaque jour depuis le 11-21) : sujet pose en <3 s = defaut.
 - Production 7 j (2026-11-24) : World of Warcraft 0 pub/3 res/10 jetes (rendus pour rien malgre +0.9 appris),
@@ -211,6 +213,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- Production 7 j (2026-11-29) : Just Chatting 61 pub/25 res/76 jetes ; <25s 27/13/32, 25-40s 31/9/36, >40s 12/3/9 ;
+  source chat 9/1/6. Aucune famille toujours jetee : rien a couper.
 - Concurrents (2026-11-20, 6 chaines) : tiers haut 38 s vs bas 31 s (la duree seule ne separe plus) ;
   hauts = visage + 1 mot (BREATHE), bas = politique Hasan, overlays d'actualite. Production 7 j : <25s
   6 pub/5 res/1 jete. Coherence : debuts sur un mot de liaison ("And that's how...", 11-20) corriges
@@ -374,7 +378,7 @@ ones, and moves them to the entries.
 |---|---|---|---|---|
 | 2026-11-28 | A/B gaming_visible_event_v1 : evenement visible en jeu avec resultat a l'ecran, pas de discussion (selection_rules) | retention/perf meilleures (concurrents : evenement vu 3.8-6.9x, discussion/reaction 0.18-0.51x) | retention_pct, perf of B vs A | pending |
 | 2026-11-28 | A/B irl_on_camera_v1 : ce qui compte se passe a l'image, pas de lecture de posts/actu/chat (selection_rules) | retention/perf meilleures (concurrents : lectures 0.07-0.18x ; appris source=chat -0.7) | retention_pct, perf of B vs A | pending |
-| 2026-11-28 | MAX_QUEUED_JOBS 50 -> 40 (recul du palier 3) : les cles Gemini toutes saturees a 15:29 UTC le 11-27 (avant le soir), 46 VOD renvoyees | quota reparti sur la journee, file qui ne grossit pas | heure de saturation des cles, VOD rendues/24h, renvois quota | pending |
+| 2026-11-28 | MAX_QUEUED_JOBS 50 -> 40 (recul du palier 3) : les cles Gemini toutes saturees a 15:29 UTC le 11-27 (avant le soir), 46 VOD renvoyees | quota reparti sur la journee, file qui ne grossit pas | heure de saturation des cles, VOD rendues/24h, renvois quota | **ok** (2026-11-29 : saturation ~20:10 UTC au lieu de 15:29, 20 VOD/24h, ~223 requetes, flash-lite encore ouvert) - garde |
 | 2026-11-24 | Fix (vod_acquisition.acquire_due) : un worker ne reprend plus, depuis sa liste perimee, une VOD qu'un autre vient de remettre en attente (Gemini) ou en nouvel essai | plus de VOD relancees toutes les 20 s pendant une pause Gemini (3 tours/minute le 11-24), essais d'une VOD en erreur plus brules d'un coup | "VODs sent back to wait for Gemini" du rapport, "abandonnee apres" dans le log | pending |
 | 2026-11-23 | Fix (vod_acquisition._fit_window) : une partie de live qui commence apres la fin de la VOD (coupures du stream absentes de la VOD) prend ses 2 dernieres heures ; Fix (twitch._download_section) : cache TwitchDownloaderCLI par appel, supprime, erreur lisible | plus de parties en echec en boucle (5 streams le 11-22) | "Echec du telechargement de la partie" dans le log, VOD rendues/24h, Shorts en double entre parties | pending |
 | 2026-11-22 | Fix (trimming prompt) : un Short qui commence sur une reponse remonte a la question posee/lue, sinon complete=false | moins de debuts sans contexte (2/8 le 11-22) | coherence du rapport | pending |
@@ -425,6 +429,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-11-29 - recul Gemini valide, rien a corriger
+
+- Gaming : coherence 4/4 correcte (raid WoW, druide, forklift ; un debut sur une reaction "intrusive thoughts").
+  Tests lances hier, n=0. Concurrents/guide inchanges depuis hier (etude du 11-28). <25s 67 % jetes, a suivre.
+- IRL : coherence 3/4 (une fin sur "Chat December 5th," : 1 seule fin sur virgule sur 120 Shorts, pas un bug).
+  irl_on_camera_v1 n=0. Production sans famille toujours jetee.
+- Debit 20 VOD/24h, file 40, 199 jobs jetes file pleine. Cles saturees ~20:10 UTC (vs 15:29 le 11-27), ~223
+  requetes : recul MAX_QUEUED_JOBS garde, pas de nouveau palier. Prochain controle : verdicts >= 2026-12-08.
 
 ### 2026-11-28 - verdict irl_short_v1 (retire), 2 tests lances, recul Gemini d'un palier, guide hebdo
 
