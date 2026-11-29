@@ -376,6 +376,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-11-30 | Fix (trimming._past_question) : une fin sur une consigne de quiz sans "?" ("Name an ...", "Guess ...") recule ou va jusqu'a la reponse comme une question | plus de fins sur la question suivante d'un quiz (gaming 11-29) | coherence du rapport | pending |
 | 2026-11-28 | A/B gaming_visible_event_v1 : evenement visible en jeu avec resultat a l'ecran, pas de discussion (selection_rules) | retention/perf meilleures (concurrents : evenement vu 3.8-6.9x, discussion/reaction 0.18-0.51x) | retention_pct, perf of B vs A | pending |
 | 2026-11-28 | A/B irl_on_camera_v1 : ce qui compte se passe a l'image, pas de lecture de posts/actu/chat (selection_rules) | retention/perf meilleures (concurrents : lectures 0.07-0.18x ; appris source=chat -0.7) | retention_pct, perf of B vs A | pending |
 | 2026-11-28 | MAX_QUEUED_JOBS 50 -> 40 (recul du palier 3) : les cles Gemini toutes saturees a 15:29 UTC le 11-27 (avant le soir), 46 VOD renvoyees | quota reparti sur la journee, file qui ne grossit pas | heure de saturation des cles, VOD rendues/24h, renvois quota | **ok** (2026-11-29 : saturation ~20:10 UTC au lieu de 15:29, 20 VOD/24h, ~223 requetes, flash-lite encore ouvert) - garde |
@@ -429,6 +430,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-11-30 - fin sur une consigne de quiz sans "?", fix
+
+- Gaming : coherence 3/4 ; un Short de quiz finit sur la question suivante sans "?" ("Name an Olympic ...
+  gold medalist to Paris 2024.") : fix _past_question (consigne "Name a/Guess" = question), test ajoute.
+  gaming_visible_event_v1 A 1 / B 3 mesures. Production : <25s 9 pub/0 res/25 jetes, emotion 5/3/21 (a suivre).
+- IRL : coherence 4/4 acceptable (ghillie suit, violon, gadget). irl_on_camera_v1 A 6 / B 4. Rien a corriger.
+- Debit 23 VOD/24h, file 40, 200 jobs jetes file pleine. ~229 requetes, saturation 19:46 UTC (cible : soir) :
+  pas de palier. Guide hebdo le 2026-12-05. Prochain controle : verdicts >= 2026-12-08.
 
 ### 2026-11-29 - recul Gemini valide, rien a corriger
 
@@ -534,16 +544,6 @@ ones, and moves them to the entries.
   nos compteurs lisent 6-16 (ecart non explique). Transcription 602 min de travail/24 h, GPU 216 min d'attente.
   Pas de palier (quota deja plein, semaine GTA 6).
 
-### 2026-11-18 - debit 6 VOD/24h (vagues de 503 Gemini), aucun verdict
-
-- Gaming : coherence 3/4 bonnes (1 debut sur un fragment, cas isole). gaming_tight_start_v1 : 4 mesures B,
-  rien a trancher. ROB RUN 0 publie en 7 j (5e releve), le modele appris le gere ; pas de nouveau test.
-- IRL : coherence 3/4 (18-25 s, 1 debut en plein sujet). irl_cold_open_v1 au seuil mais mitige (retention
-  B 68 vs 53, perf -0.4 vs -0.3) : on attend. irl_short_v1 : 0 mesure.
-- Debit 6 VOD/24h (12 hier) : 34 renvois pour 503 UNAVAILABLE, groupes 15-17 h UTC ; cles 1-2 fermees
-  (7-16 requetes comptees), cle 3 ~44. Plus de jobs jetes file pleine (1 seul, echec de telechargement).
-  Pas de palier aujourd'hui (palier 3 a mesurer). Durees par etape loguees depuis 11-18 00:07 : somme demain.
-
 ### 2026-11-21 - owner: the app is sometimes closed on purpose
 
 - The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
@@ -575,8 +575,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-17)
+### earlier (2026-10-23 to 2026-11-18)
 
+- 11-18 : debit 6 VOD/24h (vagues de 503 Gemini 15-17 h UTC), aucun verdict, durees par etape loguees.
 - 11-17 : fins sur une question nouvelle corrigees (_past_question), irl_dialogue_v1 perdu, MAX_QUEUED_JOBS 40 -> 50.
 - 11-16 : debuts en plein sujet corriges (_settled_start), gaming_interaction_v1 perdu, VOD_WORKERS 2 -> 3.
 - 11-14 : fins sur un fragment de la scene suivante ("There's no quest. Oh") corrigees (_settled_end).

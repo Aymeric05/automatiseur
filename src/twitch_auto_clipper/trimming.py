@@ -19,6 +19,8 @@ MIN_SECONDS = 15.0
 MAX_SECONDS = 58.0  # a Short stays under a minute, cold open included
 LINKING_WORDS = {"And", "But", "So", "Because", "Cause", "Or", "Then"}  # a sentence opening on one continues
 # A Short whose last words end on one of these (no final punctuation) stops mid-sentence.
+# Openings of a quiz question asked without "?" (trivia streams: "Name a classic ballpark food").
+QUIZ_PROMPTS = ("name a ", "name an ", "name the ", "name one ", "guess ")
 DANGLING_WORDS = {
     "and", "but", "or", "so", "because", "the", "a", "an", "to", "of", "with", "if", "that", "like",
     "i", "she", "he", "they", "we", "you", "it", "my", "your", "his", "her", "their", "oh", "then", "when",
@@ -140,9 +142,12 @@ def _past_question(start: float, end: float, sentences: list[dict[str, Any]], ma
     2026-11-13, 5/8 on 2026-11-11): the answer follows in the next sentence. With no answer
     in reach, the question opens a new subject ("... What do we think about mid boss?",
     gaming 2026-11-17): the Short stops at the sentence before, if it stays long enough.
+    A quiz prompt is a question too, even without "?" ("... Name an Olympic gymnastics gold
+    medalist to Paris 2024.", gaming 2026-11-29).
     """
     for index, sentence in enumerate(sentences):
-        if abs(sentence["end"] - end) <= 0.05 and str(sentence.get("text", "")).rstrip().endswith("?"):
+        text = str(sentence.get("text", "")).strip()
+        if abs(sentence["end"] - end) <= 0.05 and (text.endswith("?") or text.lower().startswith(QUIZ_PROMPTS)):
             answer = sentences[index + 1] if index + 1 < len(sentences) else None
             if answer and answer["start"] - end <= 2.0 and answer["end"] - start <= max_seconds:
                 return float(answer["end"])
