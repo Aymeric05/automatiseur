@@ -431,6 +431,16 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-01 - rien a corriger, tests en attente
+
+- Gaming : coherence 4/4 correcte (4 Shorts PvP WoW, debut sur l'enjeu, fin sur le resultat). gaming_visible_event_v1
+  A 4 (4 VOD) / B 9 (7 VOD) : retention B 57.8 vs 33.8, trop tot. Production : emotion 4 pub/4 res/29 jetes (78 %,
+  transcript 69 %) : ecart faible, pas d'action. Guide du 11-28, prochain le 12-05.
+- IRL : coherence 3/4 (une lecture d'article qui commence en cours, meme VOD de commentaire, cas isole). irl_on_camera_v1
+  A 11 / B 8 mesures, 4 VOD chacun. 15 rendus/11 publies en 24 h.
+- Debit 20 VOD/24h, file 40, 145 jobs jetes file pleine. ~236 requetes (4 cles), saturation ~19:42 UTC comme hier :
+  pas de palier. Prochain controle : verdicts >= 2026-12-08.
+
 ### 2026-11-30 - fin sur une consigne de quiz sans "?", fix
 
 - Gaming : coherence 3/4 ; un Short de quiz finit sur la question suivante sans "?" ("Name an Olympic ...
@@ -533,17 +543,6 @@ ones, and moves them to the entries.
   315 min d'attente GPU, contre 68 min de telechargement et 83 min de selection Gemini ; 9 VOD sur 23 finies sans
   moment admis en reserve. Pas de palier Gemini (semaine GTA, cle 3 ouverte).
 
-### 2026-11-19 - verdict irl_cold_open_v1 (garde), Gemini plein a 20/modele selon Google
-
-- Gaming : coherence 3/4 (1 fin sur "Yeah, do you?", isolee). gaming_tight_start_v1 A 3 / B 7 mesures : on
-  attend. Concurrents/miniatures : rien de neuf (CaseOh reagit a lui-meme vs classements). Guide du 11-13 du le 11-20.
-- IRL : irl_cold_open_v1 retire (retention B +11 pts mais perf et vues plus basses) : cold open garde. Slot
-  libre, pas de nouveau test (la regle anti-politique est deja par defaut). irl_short_v1 : 0 mesure.
-- Debit 9 VOD/24h, 60 jobs jetes (file pleine). Etape limitante = Gemini : 93 passages pipeline pour 9 rendus,
-  58 renvois 503 + 22 quota ; Google ferme chaque modele a 20 (k1-k3 vers 14-16 h UTC, k4 vers 21 h) quand
-  nos compteurs lisent 6-16 (ecart non explique). Transcription 602 min de travail/24 h, GPU 216 min d'attente.
-  Pas de palier (quota deja plein, semaine GTA 6).
-
 ### 2026-11-21 - owner: the app is sometimes closed on purpose
 
 - The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
@@ -575,8 +574,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-18)
+### earlier (2026-10-23 to 2026-11-19)
 
+- 11-19 : irl_cold_open_v1 retire (cold open garde) ; Google ferme chaque modele a 20 quand nos compteurs lisent 6-16 ; 9 VOD/24h.
 - 11-18 : debit 6 VOD/24h (vagues de 503 Gemini 15-17 h UTC), aucun verdict, durees par etape loguees.
 - 11-17 : fins sur une question nouvelle corrigees (_past_question), irl_dialogue_v1 perdu, MAX_QUEUED_JOBS 40 -> 50.
 - 11-16 : debuts en plein sujet corriges (_settled_start), gaming_interaction_v1 perdu, VOD_WORKERS 2 -> 3.
