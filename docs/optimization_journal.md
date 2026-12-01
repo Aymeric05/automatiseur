@@ -376,6 +376,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-01 | Game Shorts under 25 s never rendered (VODAutomationPipeline.gaming_min_seconds = GAMING_MIN_SECONDS, owner's OK): 9 published, 25 discarded on 11-29/30 | Gemini and render time go to longer moments; more LiveActions! Shorts published per VOD | LiveActions! published/discarded per VOD, length of published Shorts | pending |
 | 2026-11-30 | Fix (trimming._past_question) : une fin sur une consigne de quiz sans "?" ("Name an ...", "Guess ...") recule ou va jusqu'a la reponse comme une question | plus de fins sur la question suivante d'un quiz (gaming 11-29) | coherence du rapport | pending |
 | 2026-11-28 | A/B gaming_visible_event_v1 : evenement visible en jeu avec resultat a l'ecran, pas de discussion (selection_rules) | retention/perf meilleures (concurrents : evenement vu 3.8-6.9x, discussion/reaction 0.18-0.51x) | retention_pct, perf of B vs A | pending |
 | 2026-11-28 | A/B irl_on_camera_v1 : ce qui compte se passe a l'image, pas de lecture de posts/actu/chat (selection_rules) | retention/perf meilleures (concurrents : lectures 0.07-0.18x ; appris source=chat -0.7) | retention_pct, perf of B vs A | pending |

@@ -201,6 +201,15 @@ class VODAutomationPipelineTests(unittest.TestCase):
         self.assertEqual(asked, [95])  # even a 95 would not enter
         self.assertEqual(self.transcriptions, 0)
 
+    @patch("twitch_auto_clipper.vod_highlights.select_candidates", side_effect=fake_gemini)
+    def test_a_game_short_under_the_minimum_length_is_never_rendered(self, gemini):
+        pipeline = self._pipeline()
+        pipeline.gaming_min_seconds = 1000.0  # every test moment is shorter
+        result = pipeline.run(self._acquisition(budget=2))  # a game stream
+        self.assertEqual(result.status, "completed")
+        self.assertIn("trop courts", result.message)
+        self.assertIsNone(result.shorts)
+
     def test_a_stream_on_camera_is_never_checked_for_a_frozen_picture(self):
         from twitch_auto_clipper.vod_pipeline import VODAutomationPipeline
 

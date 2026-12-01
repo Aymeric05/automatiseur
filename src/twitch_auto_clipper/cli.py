@@ -52,6 +52,7 @@ from .twitch_chat import download_twitch_chat, find_twitch_downloader_cli
 from .vod_shorts import VODShortsGenerator
 from .vod_highlights import VODHighlightSelector
 from .vod_pipeline import (
+    GAMING_MIN_SECONDS,
     VODAutomationPipeline,
     format_vod_automation_result,
     process_due_vods,
@@ -844,6 +845,7 @@ def main() -> int:
             speaker_finder=partial(media_speech, model=LIGHT_MODEL, quota_dir=output_dir, daily_limit=daily_gemini),
             # Gemini picks where each Short starts (the context) and ends (the punchline).
             moment_trimmer=partial(trim_moments, model=args.gemini_model, quota_dir=output_dir, daily_limit=daily_gemini),
+            gaming_min_seconds=GAMING_MIN_SECONDS,  # shorter game Shorts are almost never published
             # A moment that would be pushed out of its channel's reserve right away is never rendered.
             reserve_gate=(
                 lambda moment, login, vod_id, budget: {u.channel: u for u in uploaders}[moment["channel"]]

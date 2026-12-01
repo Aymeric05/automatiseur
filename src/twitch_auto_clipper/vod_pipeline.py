@@ -72,6 +72,7 @@ BEST_POSSIBLE_SCORE = 95
 MAX_MUSIC_WHOLE = 0.15
 MAX_MUSIC_REST = 0.3
 GAME_MAX_MUSIC = 0.45
+GAMING_MIN_SECONDS = 25.0  # owner, 2026-12-01
 # Games whose music is mostly licensed songs (GTA's car radios): judged like a stream's music, not
 # like a soundtrack. An xQc GTA 6 Short (34 % music, loud -8 dB) got a music warning (2026-11-19).
 LICENSED_MUSIC_GAMES = re.compile(r"\b(grand theft auto|gta)\b", re.IGNORECASE)
@@ -141,6 +142,7 @@ class VODAutomationPipeline:
         scene_finder: Callable[[str, float, float], list[float]] | None = None,
         moment_trimmer: Callable[..., list[dict[str, Any] | None]] | None = None,
         reserve_gate: Callable[[dict[str, Any], str, str, int], bool] | None = None,
+        gaming_min_seconds: float = 0.0,
         still_checker: Callable[..., float] | None = None,
         speaker_finder: Callable[[Path, list[dict[str, Any]], list[dict[str, Any]]], list[list[list[float]]]] | None = None,
         music_checker: Callable[[Path, float, float], dict[str, float]] | None = None,
@@ -160,6 +162,7 @@ class VODAutomationPipeline:
         # Whether a moment can enter its channel's reserve (item, login, vod_id, budget):
         # one that would be deleted right away is never rendered.
         self.reserve_gate = reserve_gate
+        self.gaming_min_seconds = gaming_min_seconds  # the app passes GAMING_MIN_SECONDS
         # Share of a Short's frames that do not move (see focus.still_share); None: not checked.
         self.still_checker = still_checker
         # Per moment, the spans said by a watched video or game: left out of the subtitles
@@ -339,6 +342,14 @@ class VODAutomationPipeline:
                     vod_id, "completed", processing, selection,
                     message="Aucun moment assez bon pour entrer dans une reserve.",
                 )
+        # A game Short under GAMING_MIN_SECONDS is almost never published (9 published, 25 discarded
+        # over 2026-11-29/30): never rendered, its Gemini and render time go to longer moments.
+        selection = replace(selection, selected=tuple(
+            moment for moment in selection.selected
+            if moment.get("channel") == "irl" or float(moment["end"]) - float(moment["start"]) >= self.gaming_min_seconds
+        ))
+        if not selection.selected:
+            return VODAutomationResult(vod_id, "completed", processing, selection, message="Que des moments trop courts.")
         if self.still_checker is not None:
             selection = replace(selection, selected=tuple(
                 moment for moment in selection.selected if not self._frozen(vod_id, moment)
