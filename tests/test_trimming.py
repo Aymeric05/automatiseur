@@ -126,3 +126,5 @@ class TrimPromptTests(unittest.TestCase):
         self.assertIn("question encore sans reponse", call.call_args.args[0])
         # Nor start on an answer whose question is never heard (2026-11-22, both channels).
         self.assertIn("ou la question est posee ou lue a voix haute", call.call_args.args[0])
+        # Nor start or end in the middle of a text read aloud (irl news commentary, 2026-12-01/02).
+        self.assertIn("jamais au milieu du texte lu", call.call_args.args[0])

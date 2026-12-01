@@ -95,6 +95,9 @@ def trim_moments(
         "Si le streamer repond a une question (\"I don't think I could...\"), start va a la "
         "phrase ou la question est posee ou lue a voix haute ; si elle n'est jamais dite, "
         "complete vaut false. "
+        "Si le streamer lit un texte a voix haute (article, post, tweet), start va au debut de "
+        "sa lecture (le titre ou la premiere phrase lue) et end apres la fin du passage lu et sa "
+        "reaction ; jamais au milieu du texte lu, jamais sur le debut d'une nouvelle lecture. "
         f"Duree entre {MIN_SECONDS:.0f} et {max_seconds:.0f} secondes, idealement entre {low:.0f} "
         f"et {high:.0f} secondes, mais un Short complet passe toujours avant un Short court. "
         + "".join(f"Regle observee sur les Shorts qui marchent : {rule} " for rule in guide.get("rules", []))
