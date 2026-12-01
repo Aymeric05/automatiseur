@@ -376,6 +376,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-02 | Fix (trimming prompt) : une lecture a voix haute (article, post) commence au debut du passage lu et finit apres sa fin et la reaction | moins de Shorts IRL qui commencent/finissent au milieu d'un article lu (3 le 12-02, 1 le 12-01) | coherence du rapport | pending |
 | 2026-12-01 | Game Shorts under 25 s never rendered (VODAutomationPipeline.gaming_min_seconds = GAMING_MIN_SECONDS, owner's OK): 9 published, 25 discarded on 11-29/30 | Gemini and render time go to longer moments; more LiveActions! Shorts published per VOD | LiveActions! published/discarded per VOD, length of published Shorts | pending |
 | 2026-11-30 | Fix (trimming._past_question) : une fin sur une consigne de quiz sans "?" ("Name an ...", "Guess ...") recule ou va jusqu'a la reponse comme une question | plus de fins sur la question suivante d'un quiz (gaming 11-29) | coherence du rapport | pending |
 | 2026-11-28 | A/B gaming_visible_event_v1 : evenement visible en jeu avec resultat a l'ecran, pas de discussion (selection_rules) | retention/perf meilleures (concurrents : evenement vu 3.8-6.9x, discussion/reaction 0.18-0.51x) | retention_pct, perf of B vs A | pending |
@@ -431,6 +432,16 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-02 - lectures d'article coupees en cours (irl), fix ; journee de 503 Gemini
+
+- Gaming : coherence 4/4 correcte (WoW PvP/donjon, GTA RP). gaming_visible_event_v1 A 11/8 VOD (perf 0.4, ret 59.2),
+  B 13/10 (0.4, 61.6) : on attend 20/6. Production : emotion 5 pub/6 res/29 jetes, pas d'action. Guide le 12-05.
+- IRL : 4 rendus d'une meme VOD de commentaire d'actu : 2 debutent au milieu d'un article lu, 1 finit sur le debut
+  d'une nouvelle lecture (2e jour) : regle du prompt de trim (lecture = du titre a la fin du passage + reaction), test.
+  irl_on_camera_v1 A 17/6 VOD (ret 39.7), B 13/5 (ret 92.9, vues 2) : on attend.
+- Debit 7 VOD/24h : app fermee ~02-11 h et 18-23 h (locale), et 503 Google 11:30-16:30 (473 pauses) puis quota
+  ferme ~16 h UTC. Cause externe, pas de palier. Prochain controle : verdicts >= 2026-12-08.
 
 ### 2026-12-01 - rien a corriger, tests en attente
 
@@ -507,43 +518,6 @@ ones, and moves them to the entries.
   sodapoppin, pokimane, loltyler1). Fix : une partie qui commence apres la fin de la VOD prend ses 2 dernieres
   heures (duree Helix) ; cache TwitchDownloaderCLI par appel, toujours supprime (229 Mo laisses dans %TEMP%).
 
-### 2026-11-22 - debit 19 VOD/24h (fix d'hier), debuts sur une reponse sans question
-
-- Gaming : coherence 3/4 ; 1 debute sur une reponse ("I don't think I could handle the job...") sans la
-  question. gaming_tight_start_v1 A 15/5 VOD, B 18/10 (retention 63.0 vs 40.7, perf 0.3 vs -0.2) : tres
-  prometteur, A doit atteindre 20/6. Pas de nouveau test (semaine GTA). Guide du 11-20 : prochain le 11-27.
-- IRL : coherence 3/4 ; 1 debute sur une reponse ("I think I could have better prepared...", 54 s). Meme defaut
-  sur les 2 chaines : regle du prompt de trim (start = la question posee/lue, sinon complete=false), test.
-  irl_short_v1 A 5/1 VOD, B 12/3 : on attend. Reserve IRL pleine (Just Chatting 6 pub/30 reserve/4 jetes).
-- Debit 19 VOD rendues/24h (9 hier) : fix des parties de live confirme ; 253 jobs jetes file pleine (545), file
-  13, 0 renvoi Gemini. Pas de palier Gemini (semaine GTA). A suivre : debuts sur une reponse, verdict tight_start.
-
-### 2026-11-21 - parties de live jamais closes (workers a l'arret), fix
-
-- Gaming : coherence 4/4 (debut = declencheur, fin = chute/reaction). gaming_tight_start_v1 A 12/4 VOD,
-  B 12/7 (retention B 71.7 vs 39.0, perf 0.3 vs -0.1) : prometteur, on attend 20/6. Production : moments
-  "chat" 13 publies/6 reserve/5 jetes contre "transcript" 11/18/18 ; pas de nouveau test (semaine GTA).
-- IRL : coherence : 4 rendus anciens (11-18), 1 debut "And that's how..." deja couvert par le fix du 11-20.
-  irl_short_v1 A 3/1 VOD, B 8/3 : on attend. 1 seul rendu IRL en 24 h (GTA + blocage ci-dessous).
-- Debit 9 VOD/24h, 545 jobs jetes. Cause : record_automation cherchait le job d'une partie de live sous l'id
-  du stream (sans "#pN") : job jamais clos, reste "reserve" avec son audio ; 4 tels jobs = les 4 places de
-  prechargement, workers inactifs 14:51-17:00 (app/PC eteints aussi 01:23-10:30 et 17:30-22:08, coupure
-  reseau 22:10-23:48). Corrige + test. Transcription batched : 142 min/24h (623 avant), attente GPU 12 min.
-  Aussi : sortie d'outil non decodable (cp1252) tuait un thread lecteur : errors="replace" partout (test).
-  A suivre : VOD rendues/24h demain (attendu >> 9).
-
-### 2026-11-20 - debuts sur "And..." corriges, faux concurrent retire, guide hebdo refait
-
-- Gaming : coherence 3/4 (1 fin sur "hey over here, dude?", isolee). gaming_tight_start_v1 A 8/2 VOD,
-  B 7/5 : on attend. Chaine "Buddha at the Gas Pump" (spirituel) retiree des concurrents (code + donnees).
-  Guide refait (accroche = ce que fait le streamer, classements jamais un atout). Pas de nouveau test (semaine GTA).
-- IRL : coherence 2/4 commencent en plein sujet ("And that's how...", "Adult child. Okay."), rendus du 11-18 :
-  un debut sur un mot de liaison remonte d'une phrase (test). irl_short_v1 A 1 / B 2 mesures. 0 rendu IRL en 24 h
-  (GTA prend la file, voulu). Guide : regle de duree assouplie (hits 16-45 s), ideal [15,30] garde pendant le test.
-- Debit 7-8 VOD rendues/24h, 478 jobs jetes file pleine. Etape limitante = transcription : 623 min (32 VOD) +
-  315 min d'attente GPU, contre 68 min de telechargement et 83 min de selection Gemini ; 9 VOD sur 23 finies sans
-  moment admis en reserve. Pas de palier Gemini (semaine GTA, cle 3 ouverte).
-
 ### 2026-11-21 - owner: the app is sometimes closed on purpose
 
 - The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
@@ -575,8 +549,11 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-19)
+### earlier (2026-10-23 to 2026-11-22)
 
+- 11-22 : debuts sur une reponse sans question corriges (prompt de trim), 19 VOD/24h apres le fix des parties de live.
+- 11-21 : parties de live jamais closes (workers a l'arret) corrigees ; errors="replace" sur les sous-processus ; 9 VOD/24h.
+- 11-20 : debuts sur "And..." corriges, faux concurrent "Buddha at the Gas Pump" retire, guide refait ; transcription = etape limitante.
 - 11-19 : irl_cold_open_v1 retire (cold open garde) ; Google ferme chaque modele a 20 quand nos compteurs lisent 6-16 ; 9 VOD/24h.
 - 11-18 : debit 6 VOD/24h (vagues de 503 Gemini 15-17 h UTC), aucun verdict, durees par etape loguees.
 - 11-17 : fins sur une question nouvelle corrigees (_past_question), irl_dialogue_v1 perdu, MAX_QUEUED_JOBS 40 -> 50.
