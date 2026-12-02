@@ -163,11 +163,30 @@ def _download_section(
             detail = getattr(error, "stderr", "") or ""
             # stderr ends with a .NET stack trace: its "Exception:" line says what went wrong.
             detail = next((line.strip() for line in detail.splitlines() if "Exception:" in line), detail[-300:])
-            raise TwitchDownloadError(f"Echec du telechargement de la partie : {error} {detail[:300]}") from error
+            cli_error = f"{error} {detail[:300]}"
+            # TwitchDownloaderCLI 1.56.5 broke on 2026-12-02 ("Invalid VOD" for every VOD, Twitch GQL
+            # change) while yt-dlp still read them: fall back to it rather than lose every live part.
+            try:
+                _download_section_ytdlp(vod_id, path, section, rate_limit)
+            except Exception as fallback_error:
+                raise TwitchDownloadError(
+                    f"Echec du telechargement de la partie : {cli_error} ; yt-dlp : {str(fallback_error)[:200]}"
+                ) from error
     if not path.is_file() or path.stat().st_size == 0:
         raise TwitchDownloadError(f"Partie de live telechargee mais introuvable : {path}")
     path.with_name(f"{path.stem}.offset").write_text(f"{int(start)}.000", encoding="utf-8")
     return path
+
+
+def _download_section_ytdlp(vod_id: str, path: Path, section: tuple[float, float | None], rate_limit: int | None) -> None:
+    """Section audio read by FFmpeg straight from the HLS audio playlist yt-dlp resolves
+    (2 hours in seconds, measured 2026-12-03). ``rate_limit`` is not applied: a part is ~140 MB."""
+    start, end = section
+    with _get_youtube_dl()({"format": "bestaudio/worst", "noplaylist": True, "quiet": True}) as downloader:
+        stream_url = downloader.extract_info(vod_url(vod_id), download=False)["url"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", stream_url,
+                    *(["-t", f"{end - start:.3f}"] if end is not None else []), "-vn", "-c", "copy", str(path)],
+                   stdin=subprocess.DEVNULL, check=True, timeout=1800)
 
 
 def resolve_twitch_video_url(url: str, max_height: int | None = None) -> str:

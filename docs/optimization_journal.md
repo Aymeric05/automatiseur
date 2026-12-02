@@ -371,11 +371,16 @@ numbers, risks, how to undo) and in its daily summary. The owner answers by writ
 at the start of the line (or tells Claude); the next run applies the OK ones, drops the NON
 ones, and moves them to the entries.
 
+- 2026-12-03 : mettre a jour TwitchDownloaderCLI (tools/, 1.56.5, release GitHub lay295/TwitchDownloader) : casse
+  depuis le 12-02 14:42 (Twitch a change son API), 315 echecs en 10 h. Le repli yt-dlp couvre l'audio, mais le chat
+  (source=chat : 24 publies/5 reserve sur 7 j gaming) n'est plus telecharge. Risque : nouveau binaire a telecharger
+  (executable externe), a verifier que la release corrige le bug. Annuler : remettre l'ancien exe.
 
 ## Changes under evaluation
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-03 | Fix (twitch._download_section) : repli FFmpeg sur le flux HLS resolu par yt-dlp (2 h en 20 s) quand TwitchDownloaderCLI echoue ("Invalid VOD" sur toutes les VOD depuis le 12-02 14:42) | les parties de live se telechargent de nouveau, ~20 VOD/24h | "Echec du telechargement de la partie" dans le log, VOD rendues/24h | pending |
 | 2026-12-02 | Fix (trimming prompt) : une lecture a voix haute (article, post) commence au debut du passage lu et finit apres sa fin et la reaction | moins de Shorts IRL qui commencent/finissent au milieu d'un article lu (3 le 12-02, 1 le 12-01) | coherence du rapport | pending |
 | 2026-12-01 | Game Shorts under 25 s never rendered (VODAutomationPipeline.gaming_min_seconds = GAMING_MIN_SECONDS, owner's OK): 9 published, 25 discarded on 11-29/30 | Gemini and render time go to longer moments; more LiveActions! Shorts published per VOD | LiveActions! published/discarded per VOD, length of published Shorts | pending |
 | 2026-11-30 | Fix (trimming._past_question) : une fin sur une consigne de quiz sans "?" ("Name an ...", "Guess ...") recule ou va jusqu'a la reponse comme une question | plus de fins sur la question suivante d'un quiz (gaming 11-29) | coherence du rapport | pending |
@@ -432,6 +437,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-03 - TwitchDownloaderCLI casse depuis le 12-02 14:42 (toutes les parties de live en echec), repli yt-dlp
+
+- Gaming : coherence 4/4 acceptable (WoW ; une fin sur "On pyro?", cas isole). gaming_visible_event_v1 A 13/9 VOD
+  (perf 0.4, ret 59.2), B 13/10 (0.4, 61.6) : on attend 20/6. Production : emotion 6 pub/6 res/34 jetes, pas d'action.
+- IRL : coherence 4/4 acceptable (deballage, comptage). irl_on_camera_v1 A 17/6 (ret 39.7), B 13/5 (ret 92.9, vues 3) : on attend.
+- Debit 11 VOD/24h : depuis 12-02 14:42 TwitchDownloaderCLI 1.56.5 echoue sur toute VOD ("Invalid VOD", 315 erreurs,
+  24 VOD ; chat aussi) alors que yt-dlp les lit. Fix : une partie de live se lit par FFmpeg sur le flux HLS (yt-dlp,
+  2 h en 20 s) si le CLI echoue, test. Le chat reste casse : proposition de mise a jour du CLI. Guide hebdo le 12-05.
 
 ### 2026-12-02 - lectures d'article coupees en cours (irl), fix ; journee de 503 Gemini
 
@@ -505,19 +519,6 @@ ones, and moves them to the entries.
   remettre en attente (3 tours en 1 min, 96 "renvois" gonfles ; une VOD en erreur pouvait bruler ses essais).
   Fix + test. (Commit 3274ae2 d'une autre session : >3 gros mots = moment jete, avertissement YouTube.)
 
-### 2026-11-23 - parties de live au-dela de la fin de la VOD (5 gros streams bloques), fix
-
-- Gaming : coherence 4/4 correcte. gaming_tight_start_v1 A 18/7 VOD, B 25/12 (perf 0.4 vs -0.2, retention
-  48.8 vs 40.2) : B toujours devant, A doit atteindre 20 mesures. Production : WoW 2 pub/9 res/11 jetes
-  (rendus surtout jetes malgre +0.9 appris), GTA 28/12/3. Pas de nouveau test (semaine GTA). Guide le 11-27.
-- IRL : coherence 3/4 ; 1 debut en plein sujet ("It's back to being a full solid...", 20 s), cas isole.
-  irl_short_v1 A 7/2 VOD, B 17/4 (retention 82.5 vs 56.4) : on attend. Just Chatting 5 pub/29 res/30 jetes.
-- Debit 16 VOD/24h, 234 jobs jetes file pleine, 20 renvois Gemini tous en 503 (pas un bug). Bug : les parties
-  de live sont coupees sur l'heure murale, mais les coupures du stream ne sont pas dans la VOD (xQc : 8 h 36
-  de VOD pour ~13 h de live) : partie au-dela de la fin = telechargement vide, echec en boucle (xQc, HasanAbi,
-  sodapoppin, pokimane, loltyler1). Fix : une partie qui commence apres la fin de la VOD prend ses 2 dernieres
-  heures (duree Helix) ; cache TwitchDownloaderCLI par appel, toujours supprime (229 Mo laisses dans %TEMP%).
-
 ### 2026-11-21 - owner: the app is sometimes closed on purpose
 
 - The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
@@ -549,8 +550,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-22)
+### earlier (2026-10-23 to 2026-11-23)
 
+- 11-23 : parties de live au-dela de la fin de la VOD (coupures du stream) corrigees (_fit_window), cache TwitchDownloaderCLI supprime ; 16 VOD/24h.
 - 11-22 : debuts sur une reponse sans question corriges (prompt de trim), 19 VOD/24h apres le fix des parties de live.
 - 11-21 : parties de live jamais closes (workers a l'arret) corrigees ; errors="replace" sur les sous-processus ; 9 VOD/24h.
 - 11-20 : debuts sur "And..." corriges, faux concurrent "Buddha at the Gas Pump" retire, guide refait ; transcription = etape limitante.

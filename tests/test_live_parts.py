@@ -152,7 +152,48 @@ def test_a_failed_part_download_names_the_error_and_leaves_no_cache(monkeypatch)
 
     monkeypatch.setattr(twitch_chat, "find_twitch_downloader_cli", lambda: "cli.exe")
     monkeypatch.setattr(twitch.subprocess, "run", run)
+    monkeypatch.setattr(twitch, "_get_youtube_dl", Mock(side_effect=RuntimeError("yt-dlp down")))
     with tempfile.TemporaryDirectory() as directory:
         with pytest.raises(twitch.TwitchDownloadError, match="Failed to finalize video"):
             twitch._download_section("777", Path(directory), (0.0, 60.0), "777p1", None)
     assert seen and not os.path.exists(seen[0])
+
+
+def test_section_falls_back_to_ytdlp_when_the_cli_fails(monkeypatch):
+    """TwitchDownloaderCLI broke on 2026-12-02 ("Invalid VOD"): FFmpeg reads the part from the HLS yt-dlp resolves."""
+    import subprocess
+
+    from twitch_auto_clipper import twitch, twitch_chat
+
+    cuts = []
+
+    def run(command, **_):
+        if command[0] == "cli.exe":
+            raise subprocess.CalledProcessError(1, command, stderr="System.AggregateException: Invalid VOD")
+        cuts.append(command)
+        Path(command[-1]).write_bytes(b"audio")
+
+    class Downloader:
+        def __init__(self, options):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def extract_info(self, url, download):
+            assert url.endswith("/777") and not download
+            return {"url": "https://hls/audio.m3u8"}
+
+    monkeypatch.setattr(twitch_chat, "find_twitch_downloader_cli", lambda: "cli.exe")
+    monkeypatch.setattr(twitch.subprocess, "run", run)
+    monkeypatch.setattr(twitch, "_get_youtube_dl", lambda: Downloader)
+    with tempfile.TemporaryDirectory() as directory:
+        path = twitch._download_section("777", Path(directory), (7200.0, 9000.0), "777p2", None)
+        assert path.read_bytes() == b"audio"
+        assert (Path(directory) / "777p2_audio.offset").read_text() == "7200.000"
+        assert sorted(p.name for p in Path(directory).iterdir()) == ["777p2_audio.m4a", "777p2_audio.offset"]
+    assert "https://hls/audio.m3u8" in cuts[0]
+    assert cuts[0][cuts[0].index("-ss") + 1] == "7200.000" and cuts[0][cuts[0].index("-t") + 1] == "1800.000"
