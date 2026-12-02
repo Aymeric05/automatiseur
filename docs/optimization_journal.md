@@ -519,6 +519,14 @@ ones, and moves them to the entries.
   remettre en attente (3 tours en 1 min, 96 "renvois" gonfles ; une VOD en erreur pouvait bruler ses essais).
   Fix + test. (Commit 3274ae2 d'une autre session : >3 gros mots = moment jete, avertissement YouTube.)
 
+### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
+
+- 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
+  release 12-02, sha256 checked) fixes exactly that ("VODs reported as invalid on Windows 11 #1687,
+  chat downloads cut short #1685"); tested on a real VOD: 10 min of audio and 320 chat messages.
+  Old exe kept in tools/TwitchDownloaderCLI-1.56.5-backup (to roll back: copy it back).
+  Check in the next report that chat downloads and "Echec du telechargement" are back to normal.
+
 ### 2026-11-21 - owner: the app is sometimes closed on purpose
 
 - The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
