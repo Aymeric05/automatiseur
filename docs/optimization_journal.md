@@ -33,6 +33,9 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Production 7 j (2026-12-04) : Grand Theft Auto V 4 pub/4 res/64 jetes (89 % jetes depuis la fin de la semaine GTA,
+  appris -0.7) vs Rainbow Six 23/6/47, WoW 21/3/37. Nos 60 derniers durent 42 s en moyenne (guide 45-90, tiers haut
+  concurrents 73.5 s vs bas 61 s) : le trim raccourcit. Proposition de budget reduit pour GTA V en attente.
 - Production 7 j (2026-11-29) : <25s 8 pub/3 res/22 jetes (67 % jetes) vs >40s 41/11/72, 25-40s 23/12/21 ;
   Rainbow Six 3/11/17 ; ~45 % des moments retenus jugés incomplets au trim. Pas encore assez net pour ne plus rendre <25s.
 - VERDICT gaming_tight_start_v1 (2026-11-24) : B gagne (perf 0.3 vs -0.1, retention 44.2 vs 40.1, vues 969 vs
@@ -213,6 +216,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- Coherence (2026-12-04) : un debut sur une replique ("Well, ...") commence en plein echange ; "Well" ajoute aux
+  mots de liaison (_settled_start). 3/4 Shorts d'une meme VOD a debut/fin discutables, cas d'une seule VOD.
 - Production 7 j (2026-11-29) : Just Chatting 61 pub/25 res/76 jetes ; <25s 27/13/32, 25-40s 31/9/36, >40s 12/3/9 ;
   source chat 9/1/6. Aucune famille toujours jetee : rien a couper.
 - Concurrents (2026-11-20, 6 chaines) : tiers haut 38 s vs bas 31 s (la duree seule ne separe plus) ;
@@ -371,15 +376,16 @@ numbers, risks, how to undo) and in its daily summary. The owner answers by writ
 at the start of the line (or tells Claude); the next run applies the OK ones, drops the NON
 ones, and moves them to the entries.
 
-- 2026-12-03 : mettre a jour TwitchDownloaderCLI (tools/, 1.56.5, release GitHub lay295/TwitchDownloader) : casse
-  depuis le 12-02 14:42 (Twitch a change son API), 315 echecs en 10 h. Le repli yt-dlp couvre l'audio, mais le chat
-  (source=chat : 24 publies/5 reserve sur 7 j gaming) n'est plus telecharge. Risque : nouveau binaire a telecharger
-  (executable externe), a verifier que la release corrige le bug. Annuler : remettre l'ancien exe.
+- 2026-12-04 : LiveActions! - budget de clips divise par 2 pour les VOD Grand Theft Auto V (vod_acquisition) :
+  7 j = 4 publies/4 reserve/64 jetes (89 % des rendus GTA V pour rien), poids appris -0.7. Gain : ~30 rendus et
+  analyses de moins par semaine, places de file pour d'autres jeux. Risque : streamers whitelist GTA moins
+  representes (GTA 6 a venir pourrait relancer la categorie). Annuler : remettre le budget.
 
 ## Changes under evaluation
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-04 | Fix (trimming.LINKING_WORDS + "Well") : un debut sur une replique "Well, ..." remonte d'une phrase | moins de debuts en plein echange (irl 12-03) | coherence du rapport | pending |
 | 2026-12-03 | Fix (twitch._download_section) : repli FFmpeg sur le flux HLS resolu par yt-dlp (2 h en 20 s) quand TwitchDownloaderCLI echoue ("Invalid VOD" sur toutes les VOD depuis le 12-02 14:42) | les parties de live se telechargent de nouveau, ~20 VOD/24h | "Echec du telechargement de la partie" dans le log, VOD rendues/24h | pending |
 | 2026-12-02 | Fix (trimming prompt) : une lecture a voix haute (article, post) commence au debut du passage lu et finit apres sa fin et la reaction | moins de Shorts IRL qui commencent/finissent au milieu d'un article lu (3 le 12-02, 1 le 12-01) | coherence du rapport | pending |
 | 2026-12-01 | Game Shorts under 25 s never rendered (VODAutomationPipeline.gaming_min_seconds = GAMING_MIN_SECONDS, owner's OK): 9 published, 25 discarded on 11-29/30 | Gemini and render time go to longer moments; more LiveActions! Shorts published per VOD | LiveActions! published/discarded per VOD, length of published Shorts | pending |
@@ -437,6 +443,16 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-04 - quota Gemini ferme a 16:43 UTC, debut sur "Well," corrige
+
+- Gaming : coherence 4/4 acceptable (R6 tournoi, WoW Booty Bay). gaming_visible_event_v1 A 16/11 VOD (perf 0.4, ret
+  57.9), B 20/15 (0.3, 59.9) : A < 20, on attend. Production : GTA V 4 pub/4 res/64 jetes -> proposition budget.
+- IRL : 3/4 Shorts d'une VOD discutables (debut "Well, ...", fin sur un nouveau sujet) : "Well" ajoute aux mots de
+  liaison du debut, test. irl_on_camera_v1 A 24/7 (ret 40.6), B 16/6 (48.8) : on attend.
+- Debit 7 VOD/24h : 407 lignes 503, toutes les cles fermees 15:33-16:43 UTC (rattrapage des parties en echec du
+  12-02/03). Pas de recul aujourd'hui ; si saturation avant ~19 h UTC le 12-04 encore : VOD_WORKERS 3 -> 2.
+  Google compte ~20/modele quand l'app en compte ~10 (ecart connu, non explique). App fermee a 22:53 UTC, non relancee.
 
 ### 2026-12-03 - TwitchDownloaderCLI casse depuis le 12-02 14:42 (toutes les parties de live en echec), repli yt-dlp
 
@@ -507,18 +523,6 @@ ones, and moves them to the entries.
   file pleine, 6 renvois Gemini (503/504). Cle 4 vue dans le quota. Rendu 19.7 min pour 11 Shorts (floutage
   OCR des gros mots) : a surveiller. Pas de palier Gemini (semaine GTA).
 
-### 2026-11-24 - verdict gaming_tight_start_v1 (B adopte), VOD reprises par un autre worker, fix
-
-- Gaming : coherence 3/4 (fins "Oh, wait." / "Oh, God, look at that." sur une nouvelle reaction, a suivre).
-  gaming_tight_start_v1 : B gagne (perf 0.3 vs -0.1, retention 44.2 vs 40.1, 31/16 VOD vs 22/10) : par defaut.
-  Pas de nouveau test (semaine GTA jusqu'au 11-26). WoW 0 pub/3 res/10 jetes. Guide hebdo le 11-27.
-- IRL : coherence 4/4 correcte. irl_short_v1 A 8/3 VOD, B 26/6 (retention 76.2 vs 70.0, perf -0.4 vs -0.6) :
-  A doit atteindre 20/6. Source emotion 0 pub/7 res/6 jetes.
-- Debit 6 VOD/24h : app fermee 00:01-10:29 (voulu) et 3 cles saturees a 22:34 le 11-23 (soir : pas de palier).
-  Bug : pendant une pause Gemini, chaque worker reprenait depuis sa liste perimee les VOD qu'un autre venait de
-  remettre en attente (3 tours en 1 min, 96 "renvois" gonfles ; une VOD en erreur pouvait bruler ses essais).
-  Fix + test. (Commit 3274ae2 d'une autre session : >3 gros mots = moment jete, avertissement YouTube.)
-
 ### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
 
 - 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
@@ -558,8 +562,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-23)
+### earlier (2026-10-23 to 2026-11-24)
 
+- 11-24 : gaming_tight_start_v1 adopte (B : perf 0.3 vs -0.1, retention 44.2 vs 40.1) ; fix des VOD reprises par un autre worker pendant une pause Gemini ; 6 VOD/24h.
 - 11-23 : parties de live au-dela de la fin de la VOD (coupures du stream) corrigees (_fit_window), cache TwitchDownloaderCLI supprime ; 16 VOD/24h.
 - 11-22 : debuts sur une reponse sans question corriges (prompt de trim), 19 VOD/24h apres le fix des parties de live.
 - 11-21 : parties de live jamais closes (workers a l'arret) corrigees ; errors="replace" sur les sous-processus ; 9 VOD/24h.
