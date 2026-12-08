@@ -33,6 +33,12 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Verdict gaming_visible_event_v1 (2026-12-09) : pas meilleur (A 36 Shorts/25 VOD perf 0.3 ret 54.3 ; B 49/31 perf 0.3
+  ret 55.0), retire. "Evenement visible plutot que discussion" ne change rien chez nous malgre l'ecart chez les concurrents.
+- Concurrents 11-28/12-08 (42 Shorts, 6 chaines) : tiers bas = ecrans de texte/annonces (patch notes WoW 0.11-0.25x,
+  "BIG Changes at Blizzard" 0.54x, rap/Spotify 0.34-0.55x) ; tiers haut = reaction a un evenement vu (timing, son,
+  accident ; CaseOh 2.8-8.3x). Miniatures hits : visage en haut + jeu en action en bas ; flops : mur de texte.
+  Duree tiers haut = bas (76 s) ; nos 60 derniers 43 s, sous le guide 45-90 : test gaming_full_scene_v1 lance.
 - Production 7 j (2026-12-04) : Grand Theft Auto V 4 pub/4 res/64 jetes (89 % jetes depuis la fin de la semaine GTA,
   appris -0.7) vs Rainbow Six 23/6/47, WoW 21/3/37. Nos 60 derniers durent 42 s en moyenne (guide 45-90, tiers haut
   concurrents 73.5 s vs bas 61 s) : le trim raccourcit. Proposition de budget reduit pour GTA V en attente.
@@ -216,6 +222,11 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- Verdict irl_on_camera_v1 (2026-12-09) : B gagne (B 35 Shorts/12 VOD perf -0.3 ret 61.6 ; A 53/20 perf -0.4 ret 49.3) :
+  "ce qui compte se passe a l'image, pas de lecture de post/article/chat" est la regle par defaut (experiments.py DEFAULTS).
+- Production 7 j (2026-12-09) : source emotion 23 pub/8 res/26 jetes (46 % jetes) vs transcript 53/19/105 (59 %) ;
+  <25s 64 % jetes. Concurrents 11-28/12-08 (60 Shorts) : duree tiers haut 45 s = bas 48 s, sujets melanges (pas de
+  signal net). Pas de nouveau test irl aujourd'hui (aucune ligne assez forte) ; emplacement libre.
 - Coherence (2026-12-04) : un debut sur une replique ("Well, ...") commence en plein echange ; "Well" ajoute aux
   mots de liaison (_settled_start). 3/4 Shorts d'une meme VOD a debut/fin discutables, cas d'une seule VOD.
 - Production 7 j (2026-11-29) : Just Chatting 61 pub/25 res/76 jetes ; <25s 27/13/32, 25-40s 31/9/36, >40s 12/3/9 ;
@@ -385,13 +396,14 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-09 | A/B gaming_full_scene_v1 : la scene va jusqu'a son vrai resultat, 55-90 s (ideal_seconds + trim_rules) | retention/perf meilleures (nos Shorts 43 s, concurrents 72-76 s ; gaming_length_v1 avait gagne) | retention_pct, perf of B vs A | pending |
 | 2026-12-04 | Fix (trimming.LINKING_WORDS + "Well") : un debut sur une replique "Well, ..." remonte d'une phrase | moins de debuts en plein echange (irl 12-03) | coherence du rapport | pending |
 | 2026-12-03 | Fix (twitch._download_section) : repli FFmpeg sur le flux HLS resolu par yt-dlp (2 h en 20 s) quand TwitchDownloaderCLI echoue ("Invalid VOD" sur toutes les VOD depuis le 12-02 14:42) | les parties de live se telechargent de nouveau, ~20 VOD/24h | "Echec du telechargement de la partie" dans le log, VOD rendues/24h | pending |
 | 2026-12-02 | Fix (trimming prompt) : une lecture a voix haute (article, post) commence au debut du passage lu et finit apres sa fin et la reaction | moins de Shorts IRL qui commencent/finissent au milieu d'un article lu (3 le 12-02, 1 le 12-01) | coherence du rapport | pending |
 | 2026-12-01 | Game Shorts under 25 s never rendered (VODAutomationPipeline.gaming_min_seconds = GAMING_MIN_SECONDS, owner's OK): 9 published, 25 discarded on 11-29/30 | Gemini and render time go to longer moments; more LiveActions! Shorts published per VOD | LiveActions! published/discarded per VOD, length of published Shorts | pending |
 | 2026-11-30 | Fix (trimming._past_question) : une fin sur une consigne de quiz sans "?" ("Name an ...", "Guess ...") recule ou va jusqu'a la reponse comme une question | plus de fins sur la question suivante d'un quiz (gaming 11-29) | coherence du rapport | pending |
-| 2026-11-28 | A/B gaming_visible_event_v1 : evenement visible en jeu avec resultat a l'ecran, pas de discussion (selection_rules) | retention/perf meilleures (concurrents : evenement vu 3.8-6.9x, discussion/reaction 0.18-0.51x) | retention_pct, perf of B vs A | pending |
-| 2026-11-28 | A/B irl_on_camera_v1 : ce qui compte se passe a l'image, pas de lecture de posts/actu/chat (selection_rules) | retention/perf meilleures (concurrents : lectures 0.07-0.18x ; appris source=chat -0.7) | retention_pct, perf of B vs A | pending |
+| 2026-11-28 | A/B gaming_visible_event_v1 : evenement visible en jeu avec resultat a l'ecran, pas de discussion (selection_rules) | retention/perf meilleures (concurrents : evenement vu 3.8-6.9x, discussion/reaction 0.18-0.51x) | retention_pct, perf of B vs A | **not better** (2026-12-09, perf 0.3 = 0.3, retention 55.0 vs 54.3), removed |
+| 2026-11-28 | A/B irl_on_camera_v1 : ce qui compte se passe a l'image, pas de lecture de posts/actu/chat (selection_rules) | retention/perf meilleures (concurrents : lectures 0.07-0.18x ; appris source=chat -0.7) | retention_pct, perf of B vs A | **B wins** (2026-12-09, perf -0.3 vs -0.4, retention 61.6 vs 49.3) - now default (experiments.py DEFAULTS), removed |
 | 2026-11-28 | MAX_QUEUED_JOBS 50 -> 40 (recul du palier 3) : les cles Gemini toutes saturees a 15:29 UTC le 11-27 (avant le soir), 46 VOD renvoyees | quota reparti sur la journee, file qui ne grossit pas | heure de saturation des cles, VOD rendues/24h, renvois quota | **ok** (2026-11-29 : saturation ~20:10 UTC au lieu de 15:29, 20 VOD/24h, ~223 requetes, flash-lite encore ouvert) - garde |
 | 2026-11-24 | Fix (vod_acquisition.acquire_due) : un worker ne reprend plus, depuis sa liste perimee, une VOD qu'un autre vient de remettre en attente (Gemini) ou en nouvel essai | plus de VOD relancees toutes les 20 s pendant une pause Gemini (3 tours/minute le 11-24), essais d'une VOD en erreur plus brules d'un coup | "VODs sent back to wait for Gemini" du rapport, "abandonnee apres" dans le log | pending |
 | 2026-11-23 | Fix (vod_acquisition._fit_window) : une partie de live qui commence apres la fin de la VOD (coupures du stream absentes de la VOD) prend ses 2 dernieres heures ; Fix (twitch._download_section) : cache TwitchDownloaderCLI par appel, supprime, erreur lisible | plus de parties en echec en boucle (5 streams le 11-22) | "Echec du telechargement de la partie" dans le log, VOD rendues/24h, Shorts en double entre parties | pending |
@@ -443,6 +455,17 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-09 - 2 verdicts (irl_on_camera_v1 adopte), test gaming_full_scene_v1, guide hebdo
+
+- Gaming : coherence 4/4 acceptable (Golf It, R6 ; un debut "Sys of Tinder" en plein mot, cas isole). gaming_visible_event_v1
+  pas meilleur (ret 55.0 vs 54.3, perf egale), retire ; gaming_full_scene_v1 lance (55-90 s). Guide : + eviter les ecrans
+  de texte/annonces (patch notes 0.11-0.25x). Production : ~65 % jetes partout, rien a couper hors GTA V (proposition en attente).
+- IRL : coherence 4/4 acceptable (Drake, herpes, tenue). irl_on_camera_v1 gagne (ret 61.6 vs 49.3, perf -0.3 vs -0.4) :
+  regles B par defaut. Pas de nouveau test (rien d'assez fort). Production : source emotion la moins jetee (46 %).
+- Debit 33 VOD/24h, file 40, 189 jobs jetes file pleine ; cles fermees ~17-22 h UTC (soir), renvois surtout en 503 :
+  pas de palier. Usage Claude : credits supplementaires du mois deja a 100 % (9.54/5 EUR) mais non consommes ce run.
+  Prochain controle : verdict gaming_full_scene_v1 >= 2026-12-19.
 
 ### 2026-12-04 - quota Gemini ferme a 16:43 UTC, debut sur "Well," corrige
 
@@ -501,28 +524,6 @@ ones, and moves them to the entries.
 - Debit 20 VOD/24h, file 40, 199 jobs jetes file pleine. Cles saturees ~20:10 UTC (vs 15:29 le 11-27), ~223
   requetes : recul MAX_QUEUED_JOBS garde, pas de nouveau palier. Prochain controle : verdicts >= 2026-12-08.
 
-### 2026-11-28 - verdict irl_short_v1 (retire), 2 tests lances, recul Gemini d'un palier, guide hebdo
-
-- Gaming : coherence 4/4 correcte (prix de la voiture, braquage, Baron vole) mais Shorts tres parles. Concurrents
-  et miniatures etudies : evenement vu en jeu >> discussion/reaction. Test gaming_visible_event_v1 lance.
-  Production 7 j : GTA V 54 pub/9 res/55 jetes, Rainbow Six 1/2/12, WoW 10/3/12. Verdict >= 2026-12-08.
-- IRL : coherence 3/4 (un debut sur "No But if you ever...", cas isole). irl_short_v1 pas meilleur (perf egale,
-  retention A 70.9 vs 65.6), retire. Test irl_on_camera_v1 lance (lectures de posts/actu = tiers bas).
-- Debit 30 VOD/24h (objectif atteint), 124 jobs jetes file pleine. 4 cles saturees des 15:29 UTC le 11-27 (avant
-  le soir), 46 renvois : recul MAX_QUEUED_JOBS 50 -> 40, a mesurer 24 h. Guide hebdo : regles gardees, date mise a jour.
-
-### 2026-11-25 - aucun bug, app fermee la nuit, attente fin semaine GTA
-
-- Gaming : coherence 4/4 acceptable (rant WoW, gank, jeu yeux fermes, San Marino). Aucun test en cours ;
-  le prochain part apres la semaine GTA (fin 11-26 00:00 UTC), guide hebdo le 11-27. WoW 0 pub/7 res/10
-  jetes, Rainbow Six 0/2/4 : rendus surtout jetes, a confirmer hors semaine GTA.
-- IRL : coherence 4/4 acceptable (lecture d'un document Ethan Klein qui finit en liste, transcription brouillee).
-  irl_short_v1 A 12/4 VOD, B 32/8 (perf -0.5 vs -0.3, retention 72.8 vs 64.0) : on attend A 20/6.
-  >40 s : 9 pub/2 res/11 jetes, coherent avec le point appris -0.5.
-- Debit 12 VOD/24h pour ~14 h de marche (app fermee 23:42-10:25, voulu) : rythme ~20/24h. 241 jobs jetes
-  file pleine, 6 renvois Gemini (503/504). Cle 4 vue dans le quota. Rendu 19.7 min pour 11 Shorts (floutage
-  OCR des gros mots) : a surveiller. Pas de palier Gemini (semaine GTA).
-
 ### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
 
 - 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
@@ -537,18 +538,6 @@ ones, and moves them to the entries.
   bug: do not investigate them, do not add a watchdog that restarts the app. Count VODs per hour
   the app actually ran when judging throughput.
 
-### 2026-11-18 - GTA 6 launch week (owner): until 2026-11-26 00:00 UTC
-
-- launch_event.py: GTA 6 streams (Twitch category "Grand Theft Auto VI") are followed from 1000
-  viewers, handled like the owner's lists (25 moments, 3 days, 12 tries), first in the queue, first
-  in LiveActions!' reserve ranking, with "(GTA 6)" in the title and #gta6 #gtavi.
-- Same week only: a GTA 6 Short of LiveActions! whose frames show mostly the streamer
-  (on_webcam) may also be published by PeakMoments, only once LiveActions! leaves it out of its
-  reserve (top 30, written to gta6_liveactions_reserve.json), then on score (owner, 2026-11-18).
-- Everything goes through launch_event.boosted(): after END the app is exactly as before (git tag
-  before-gta6-launch). Do NOT tune anything on this week's numbers as if it were a normal week
-  (GTA 6 takes most slots on purpose); do not change END without the owner.
-
 ### 2026-11-14 - owner's rule: whitelist streamers are never blacklisted
 
 - NEVER put a streamer of the owner's lists (top_streamers_gaming.txt, top_streamers_irl.txt,
@@ -562,8 +551,11 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-24)
+### earlier (2026-10-23 to 2026-11-28)
 
+- 11-28 : irl_short_v1 retire (perf egale, retention A 70.9 vs 65.6) ; gaming_visible_event_v1 et irl_on_camera_v1 lances ; MAX_QUEUED_JOBS 50 -> 40 (cles saturees a 15:29 UTC) ; 30 VOD/24h.
+- 11-25 : aucun bug, app fermee la nuit (voulu) ; floutage OCR des gros mots : rendu ~20 min pour 11 Shorts.
+- 11-18 a 11-26 (proprietaire) : semaine de lancement GTA 6 (launch_event.py, tag before-gta6-launch), terminee et revertie ; ne pas regler sur ses chiffres.
 - 11-24 : gaming_tight_start_v1 adopte (B : perf 0.3 vs -0.1, retention 44.2 vs 40.1) ; fix des VOD reprises par un autre worker pendant une pause Gemini ; 6 VOD/24h.
 - 11-23 : parties de live au-dela de la fin de la VOD (coupures du stream) corrigees (_fit_window), cache TwitchDownloaderCLI supprime ; 16 VOD/24h.
 - 11-22 : debuts sur une reponse sans question corriges (prompt de trim), 19 VOD/24h apres le fix des parties de live.

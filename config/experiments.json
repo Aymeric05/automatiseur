@@ -1,26 +1,17 @@
 {
   "experiments": [
     {
-      "id": "gaming_visible_event_v1",
+      "id": "gaming_full_scene_v1",
       "channel": "gaming",
-      "started": "2026-11-28",
-      "description": "Moment = un evenement visible en jeu avec son resultat a l'ecran, pas de discussion. Concurrents 11-20/27 : tiers haut = evenement vu (PVP zone 6.9x, passager eclate 3.8x, Waffle House 4.4x), tiers bas = reaction a une fin/cinematique (0.18x), systemes de jeu/drama (layering 0.36x, biome gear 0.51x), conduite (0.79x) ; nos derniers Shorts parlent prix et projets (\"$21,000 to register\").",
+      "started": "2026-12-09",
+      "description": "Laisser la scene aller au bout (55-90 s). Concurrents 11-28/12-08 : tiers haut 72-76 s ; nos 60 derniers 43 s (sous le guide 45-90) ; gaming_length_v1 (plus long) avait gagne en retention 69.3 vs 61.7.",
       "b": {
-        "selection_rules": [
-          "Prefere un moment ou quelque chose de visible arrive en jeu (rencontre, combat, accident, poursuite, echec) et dont le resultat se voit a l'ecran.",
-          "Evite les moments ou le streamer parle seulement (prix, projets, systemes du jeu, patchs, classement) ou reagit a une cinematique ou une fin."
-        ]
-      }
-    },
-    {
-      "id": "irl_on_camera_v1",
-      "channel": "irl",
-      "started": "2026-11-28",
-      "description": "Moment = quelque chose qui se passe a l'image (personne presente, action, reaction physique), jamais la lecture ou l'ecoute d'un contenu hors champ. Concurrents 11-20/27 : tiers bas = lecture de declarations/posts/actu (Ethan Klein 0.07x et 0.13x, Trump IA 0.16x, CIA 0.18x) ; tiers haut = invite ou scene vue (Mandy 7.3x, Best Wingman 3.5x). Appris : source=chat -0.7.",
-      "b": {
-        "selection_rules": [
-          "Prefere un moment ou ce qui compte se passe a l'image : une personne presente qui parle ou agit avec le streamer, une action physique, une reaction visible.",
-          "Evite les moments ou le streamer lit ou commente un post, un article, une declaration, le chat ou une video : rien ne se passe a l'image."
+        "ideal_seconds": [
+          55,
+          90
+        ],
+        "trim_rules": [
+          "Quand l'action continue apres la premiere reaction (suite, riposte, reponse, consequence), garde-la jusqu'a son vrai resultat : ne coupe pas a la premiere reaction, vise 55-80 s si la scene le permet, sans temps mort."
         ]
       }
     }

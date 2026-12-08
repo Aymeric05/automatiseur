@@ -38,6 +38,12 @@ DEFAULTS: dict[str, dict[str, Any]] = {
         "Evite les longs monologues politiques ou de commentaire d'actualite (le streamer qui explique "
         "son avis seul face camera) : ce sont les Shorts qui marchent le moins. Prefere une situation, "
         "une interaction, une reaction ou une histoire avec une chute.",
+        # irl_on_camera_v1 (2026-11-28 to 2026-12-09): retention 61.6% vs 49.3%, perf -0.3 vs -0.4
+        # (B 35 Shorts / 12 VODs, A 53 / 20).
+        "Prefere un moment ou ce qui compte se passe a l'image : une personne presente qui parle ou agit "
+        "avec le streamer, une action physique, une reaction visible.",
+        "Evite les moments ou le streamer lit ou commente un post, un article, une declaration, le chat ou "
+        "une video : rien ne se passe a l'image.",
     ]},
 }
 
