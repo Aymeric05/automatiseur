@@ -209,9 +209,11 @@ class VODAutomationPipelineTests(unittest.TestCase):
         self.assertEqual(rendered.status, "completed")
         self.assertTrue(rendered.shorts.shorts)
         moment = {"start": 0.0, "end": 30.0, "channel": "gaming", "source": "emotion"}
-        kept = [m for m in (moment, {**moment, "channel": "irl"}, {**moment, "source": "chat"})
-                if m.get("channel") == "irl" or m.get("source") != "emotion"]
-        self.assertEqual(len(kept), 2)  # the rule the pipeline applies
+        irl = {**moment, "channel": "irl"}
+        self.assertTrue(pipeline._skipped_emotion(moment, {}))
+        self.assertFalse(pipeline._skipped_emotion({**moment, "source": "chat"}, {}))
+        self.assertFalse(pipeline._skipped_emotion(irl, {}))
+        self.assertTrue(pipeline._skipped_emotion(irl, {"skip_emotion": True}))  # A/B variant B
 
     def test_a_stream_on_camera_is_never_checked_for_a_frozen_picture(self):
         from twitch_auto_clipper.vod_pipeline import VODAutomationPipeline

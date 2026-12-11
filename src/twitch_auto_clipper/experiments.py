@@ -10,6 +10,7 @@ Settings a test can change (variant "B" only):
 - ``selection_rules``: rules added to Gemini's moment selection (moment, hook, title);
 - ``trim_rules`` and ``ideal_seconds``: rules and target length for each Short's bounds;
 - ``cold_open``: false turns the cold open off.
+- ``skip_emotion``: true drops the moments found by voice emotion alone before they are rendered.
 """
 
 from __future__ import annotations

@@ -226,6 +226,11 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- Test irl_no_emotion_v1 lance (2026-12-12) : moments reperes par l'emotion vocale seule non rendus (B). Base :
+  source=emotion -0.5, emotion=crying -0.6 (poids appris), emotion = source la plus publiee (49 %) ; meme constat
+  du proprietaire sur LiveActions! (12-11, mediane 628 vues, aucun hit). Coherence 12-12 : 2/4 debuts en plein sujet
+  ("And the back of the hairdryer...", "That'd be really funny...", meme VOD 2955857252) ; transcript supprime,
+  cause non verifiable : a surveiller (un "And" aurait du remonter via _settled_start).
 - Production 7 j (2026-12-11) : source emotion la plus publiable (25 pub/3 res/27 jetes, 49 %) mais poids appris
   source=emotion -0.5, emotion=crying -0.6 : publiee mais vue mal. Concurrents 12-03/12-10 (49) : pas de signal net
   (politique en haut 5.5x et en bas 0.20x). Coherence : debut sur "Also, ..." (mot de liaison ajoute) ; "Yeah, yeah ..."
@@ -404,6 +409,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-12 | A/B irl_no_emotion_v1 : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion, nouveau reglage experiments.py) | perf/retention meilleures (appris source=emotion -0.5, crying -0.6) | retention_pct, perf of B vs A | pending |
 | 2026-12-11 | LiveActions! after the owner's analysis request (own published Shorts 11-02/12-03, GTA left out, views at 3 days): ideal 25-45 s instead of 45-90 (25-30 s median 3354 and 81% retention, 60 s+ median 641 and 41%), the 25 s floor removed and gaming_full_scene_v1 (55-90 s) stopped; chat-spotted moments +10 in the reserve ranking (4 of the 5 biggest hits); voice-emotion moments no longer rendered (median 628, no hit); hooks always statements (question hooks: 8, no hit). Do not lengthen game Shorts again on competitors' numbers: they are single-streamer channels with loyal audiences | more LiveActions! hits (views_3d mean, Shorts over 3000) | views_3d median and mean, retention, length of published Shorts, chat share | pending |
 | 2026-12-11 | MAX_QUEUED_JOBS 40 -> 30 (recul) : cles Gemini toutes saturees de plus en plus tot (12-08 23:23, 12-09 20:34, 12-10 12:43 heure locale), VOD renvoyees au lendemain | quota reparti sur la journee, file en attente Gemini qui ne grossit plus | heure de saturation, VOD rendues/24h, renvois quota | pending |
 | 2026-12-11 | Fix (trimming.LINKING_WORDS + "Also") : un debut sur "Also, ..." remonte d'une phrase | moins de debuts en plein sujet (irl 12-11) | coherence du rapport | pending |
@@ -466,6 +472,14 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-12 - test irl_no_emotion_v1, aucun test gaming (changements du proprietaire du 12-11 en mesure)
+
+- Gaming : coherence 4/4 acceptable (WoW, plaintes de raid). Pas de nouveau test : les reglages du 12-11 (25-45 s,
+  chat favorise, emotion non rendue) doivent d'abord se mesurer. Guide concurrents pas encore du (12-16).
+- IRL : coherence 2/4 debuts en plein sujet (une VOD, cause non verifiable). Test irl_no_emotion_v1 lance.
+- Debit 19 VOD/24h, file 15, 70 jobs jetes file pleine ; cles 3-4 encore ouvertes le soir (k4 a 4 requetes) apres le
+  recul 40 -> 30 : on garde, mesure sur une journee entiere au prochain run. Prochain controle : 12-13.
 
 ### 2026-12-11 - recul file Gemini 40 -> 30, "Also" en mot de liaison
 

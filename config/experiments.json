@@ -1,3 +1,11 @@
 {
-  "experiments": []
+  "experiments": [
+    {
+      "id": "irl_no_emotion_v1",
+      "channel": "irl",
+      "started": "2026-12-12",
+      "description": "Moments reperes par l'emotion vocale seule non rendus sur PeakMoments (poids appris source=emotion -0.5, emotion=crying -0.6 ; 49 % des emotion publies mais vus mal ; meme constat du proprietaire sur LiveActions! le 12-11).",
+      "b": {"skip_emotion": true}
+    }
+  ]
 }
