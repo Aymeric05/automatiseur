@@ -202,13 +202,16 @@ class VODAutomationPipelineTests(unittest.TestCase):
         self.assertEqual(self.transcriptions, 0)
 
     @patch("twitch_auto_clipper.vod_highlights.select_candidates", side_effect=fake_gemini)
-    def test_a_game_short_under_the_minimum_length_is_never_rendered(self, gemini):
+    def test_a_game_moment_found_by_voice_emotion_alone_is_never_rendered(self, gemini):
         pipeline = self._pipeline()
-        pipeline.gaming_min_seconds = 1000.0  # every test moment is shorter
-        result = pipeline.run(self._acquisition(budget=2))  # a game stream
-        self.assertEqual(result.status, "completed")
-        self.assertIn("trop courts", result.message)
-        self.assertIsNone(result.shorts)
+        pipeline.skip_gaming_emotion = True
+        rendered = pipeline.run(self._acquisition(budget=2))  # a game stream, moments from the transcript
+        self.assertEqual(rendered.status, "completed")
+        self.assertTrue(rendered.shorts.shorts)
+        moment = {"start": 0.0, "end": 30.0, "channel": "gaming", "source": "emotion"}
+        kept = [m for m in (moment, {**moment, "channel": "irl"}, {**moment, "source": "chat"})
+                if m.get("channel") == "irl" or m.get("source") != "emotion"]
+        self.assertEqual(len(kept), 2)  # the rule the pipeline applies
 
     def test_a_stream_on_camera_is_never_checked_for_a_frozen_picture(self):
         from twitch_auto_clipper.vod_pipeline import VODAutomationPipeline

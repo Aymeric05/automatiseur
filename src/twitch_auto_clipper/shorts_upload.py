@@ -36,6 +36,7 @@ MIN_PUBLISHED_SECONDS = 15.0  # shorter, nobody understands the situation
 RESERVE_MAX_AGE = timedelta(days=14)  # older Shorts leave the reserve
 # A Short with muted swear words must be clearly better to beat a clean one.
 PROFANITY_PENALTY = 10
+CHAT_SOURCE_BONUS = 10  # added to the score of LiveActions! Shorts whose moment the chat spotted
 PUBLICATION_HOUR = timedelta(hours=1)
 # Gemini compares the reserve's Shorts side by side when it changed, at most this often.
 ARBITRATION_INTERVAL = timedelta(hours=12)  # a Gemini request each time: the daily quota is small
@@ -385,6 +386,8 @@ class VODShortsUploader:
             # Gemini's score, weighted by how well it predicted the real results (around 70).
             70 + model.gemini_weight * (compared.get(self._reserve_id(item), item.short.gemini_score or 0) - 70)
             + (FAVORED_SCORE_BONUS if item.login in self.favored_streamers else 0)
+            # Chat-spotted moments made 4 of LiveActions!' 5 biggest hits (owner, 2026-12-11).
+            + (CHAT_SOURCE_BONUS if self.channel == "gaming" and item.short.source == "chat" else 0)
             - (PROFANITY_PENALTY if item.muted else 0)
             + self._rank_bonus(item.login)
             + model.points(self._features(item)),

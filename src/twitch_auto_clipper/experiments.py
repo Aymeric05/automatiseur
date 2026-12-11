@@ -27,7 +27,9 @@ DEFAULTS: dict[str, dict[str, Any]] = {
     # (69.3% vs 61.7%, perf tied) once both variants reached 20+ measured Shorts.
     # gaming_tight_start_v1 (2026-11-16 to 2026-11-24): subject set in the first seconds, perf 0.3 vs
     # -0.1, retention 44.2% vs 40.1% (B 31 Shorts / 16 VODs, A 22 / 10).
-    "gaming": {"ideal_seconds": [45, 90], "trim_rules": [
+    # Owner's decision (2026-12-11), from our own published Shorts (11-02 to 12-03, GTA left out,
+    # views at 3 days): 25-30 s median 3354 and 81% retention, over 60 s median 641 and 41%.
+    "gaming": {"ideal_seconds": [25, 45], "trim_rules": [
         "Le sujet est pose des les 3 premieres secondes (question, enjeu ou action deja lancee) : "
         "pas d'introduction calme.",
         "Si le declencheur arrive tard, commence a la phrase juste avant lui, jamais plus tot.",
