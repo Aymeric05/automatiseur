@@ -33,6 +33,10 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents 12-03/12-10 (27 Shorts, 2026-12-11) : hauts = son/evenement drole vu a l'ecran avec la facecam (CaseOh
+  sound effects 6.5x, timing 5.1x) ; bas = annonces d'equilibrage/patch notes (Rogues BUFFED 0.25x, Hunters Are SAD
+  0.12x, miniature = ecran de texte). Confirme la regle du guide du 12-09. Production 7 j : WoW 23 pub/14 res/47 jetes,
+  GTA V 2/1/15 (proposition en attente). 2 des 4 derniers Shorts a 29-30 s malgre la cible 45-90 s.
 - Verdict gaming_visible_event_v1 (2026-12-09) : pas meilleur (A 36 Shorts/25 VOD perf 0.3 ret 54.3 ; B 49/31 perf 0.3
   ret 55.0), retire. "Evenement visible plutot que discussion" ne change rien chez nous malgre l'ecart chez les concurrents.
 - Concurrents 11-28/12-08 (42 Shorts, 6 chaines) : tiers bas = ecrans de texte/annonces (patch notes WoW 0.11-0.25x,
@@ -222,6 +226,10 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- Production 7 j (2026-12-11) : source emotion la plus publiable (25 pub/3 res/27 jetes, 49 %) mais poids appris
+  source=emotion -0.5, emotion=crying -0.6 : publiee mais vue mal. Concurrents 12-03/12-10 (49) : pas de signal net
+  (politique en haut 5.5x et en bas 0.20x). Coherence : debut sur "Also, ..." (mot de liaison ajoute) ; "Yeah, yeah ..."
+  en reponse 1 fois (a surveiller).
 - Verdict irl_on_camera_v1 (2026-12-09) : B gagne (B 35 Shorts/12 VOD perf -0.3 ret 61.6 ; A 53/20 perf -0.4 ret 49.3) :
   "ce qui compte se passe a l'image, pas de lecture de post/article/chat" est la regle par defaut (experiments.py DEFAULTS).
 - Production 7 j (2026-12-09) : source emotion 23 pub/8 res/26 jetes (46 % jetes) vs transcript 53/19/105 (59 %) ;
@@ -396,6 +404,8 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-11 | MAX_QUEUED_JOBS 40 -> 30 (recul) : cles Gemini toutes saturees de plus en plus tot (12-08 23:23, 12-09 20:34, 12-10 12:43 heure locale), VOD renvoyees au lendemain | quota reparti sur la journee, file en attente Gemini qui ne grossit plus | heure de saturation, VOD rendues/24h, renvois quota | pending |
+| 2026-12-11 | Fix (trimming.LINKING_WORDS + "Also") : un debut sur "Also, ..." remonte d'une phrase | moins de debuts en plein sujet (irl 12-11) | coherence du rapport | pending |
 | 2026-12-09 | A/B gaming_full_scene_v1 : la scene va jusqu'a son vrai resultat, 55-90 s (ideal_seconds + trim_rules) | retention/perf meilleures (nos Shorts 43 s, concurrents 72-76 s ; gaming_length_v1 avait gagne) | retention_pct, perf of B vs A | pending |
 | 2026-12-04 | Fix (trimming.LINKING_WORDS + "Well") : un debut sur une replique "Well, ..." remonte d'une phrase | moins de debuts en plein echange (irl 12-03) | coherence du rapport | pending |
 | 2026-12-03 | Fix (twitch._download_section) : repli FFmpeg sur le flux HLS resolu par yt-dlp (2 h en 20 s) quand TwitchDownloaderCLI echoue ("Invalid VOD" sur toutes les VOD depuis le 12-02 14:42) | les parties de live se telechargent de nouveau, ~20 VOD/24h | "Echec du telechargement de la partie" dans le log, VOD rendues/24h | pending |
@@ -456,6 +466,15 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-11 - recul file Gemini 40 -> 30, "Also" en mot de liaison
+
+- Gaming : coherence 4/4 acceptable (WoW, LoL, echecs), 2 a 29-30 s. Concurrents : patch notes en bas, son/evenement a
+  l'ecran en haut (confirme le guide). gaming_full_scene_v1 : B n=3/2 VOD, attente. Pas de nouveau test.
+- IRL : coherence 2/4 debuts en plein echange ("Also, ...", "Yeah, yeah ...") : "Also" ajoute. Pas de test (aucune
+  ligne forte). emotion publiee mais mal vue (-0.5).
+- Debit : app arretee 12-10 19:08 -> 12-11 11:03 ; vague de 503 ce matin. Cles (4 desormais) saturees de plus en plus
+  tot (12-10 a 12:43) : MAX_QUEUED_JOBS 40 -> 30. Prochain controle : heure de saturation ; verdict full_scene >= 12-19.
+
 ### 2026-12-09 - 2 verdicts (irl_on_camera_v1 adopte), test gaming_full_scene_v1, guide hebdo
 
 - Gaming : coherence 4/4 acceptable (Golf It, R6 ; un debut "Sys of Tinder" en plein mot, cas isole). gaming_visible_event_v1
@@ -515,15 +534,6 @@ ones, and moves them to the entries.
 - Debit 23 VOD/24h, file 40, 200 jobs jetes file pleine. ~229 requetes, saturation 19:46 UTC (cible : soir) :
   pas de palier. Guide hebdo le 2026-12-05. Prochain controle : verdicts >= 2026-12-08.
 
-### 2026-11-29 - recul Gemini valide, rien a corriger
-
-- Gaming : coherence 4/4 correcte (raid WoW, druide, forklift ; un debut sur une reaction "intrusive thoughts").
-  Tests lances hier, n=0. Concurrents/guide inchanges depuis hier (etude du 11-28). <25s 67 % jetes, a suivre.
-- IRL : coherence 3/4 (une fin sur "Chat December 5th," : 1 seule fin sur virgule sur 120 Shorts, pas un bug).
-  irl_on_camera_v1 n=0. Production sans famille toujours jetee.
-- Debit 20 VOD/24h, file 40, 199 jobs jetes file pleine. Cles saturees ~20:10 UTC (vs 15:29 le 11-27), ~223
-  requetes : recul MAX_QUEUED_JOBS garde, pas de nouveau palier. Prochain controle : verdicts >= 2026-12-08.
-
 ### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
 
 - 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
@@ -551,8 +561,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-28)
+### earlier (2026-10-23 to 2026-11-29)
 
+- 11-29 : recul MAX_QUEUED_JOBS valide (saturation ~20:10 UTC au lieu de 15:29, 20 VOD/24h) ; coherence correcte.
 - 11-28 : irl_short_v1 retire (perf egale, retention A 70.9 vs 65.6) ; gaming_visible_event_v1 et irl_on_camera_v1 lances ; MAX_QUEUED_JOBS 50 -> 40 (cles saturees a 15:29 UTC) ; 30 VOD/24h.
 - 11-25 : aucun bug, app fermee la nuit (voulu) ; floutage OCR des gros mots : rendu ~20 min pour 11 Shorts.
 - 11-18 a 11-26 (proprietaire) : semaine de lancement GTA 6 (launch_event.py, tag before-gta6-launch), terminee et revertie ; ne pas regler sur ses chiffres.
