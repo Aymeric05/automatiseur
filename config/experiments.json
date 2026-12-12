@@ -5,7 +5,18 @@
       "channel": "irl",
       "started": "2026-12-12",
       "description": "Moments reperes par l'emotion vocale seule non rendus sur PeakMoments (poids appris source=emotion -0.5, emotion=crying -0.6 ; 49 % des emotion publies mais vus mal ; meme constat du proprietaire sur LiveActions! le 12-11).",
-      "b": {"skip_emotion": true}
+      "b": {
+        "skip_emotion": true
+      }
+    },
+    {
+      "id": "irl_no_chat_v1",
+      "channel": "irl",
+      "started": "2026-12-13",
+      "description": "Moments reperes par le chat seul non rendus sur PeakMoments (poids appris source=chat -0.6 a -0.8 depuis le 11-13, un mois ; 7 j : 10 pub/3 res/9 jetes).",
+      "b": {
+        "skip_chat": true
+      }
     }
   ]
 }

@@ -345,7 +345,7 @@ class VODAutomationPipeline:
                 )
         if any(moment.get("source") == "emotion" for moment in selection.selected):
             selection = replace(selection, selected=tuple(
-                moment for moment in selection.selected if not self._skipped_emotion(moment, test_settings)
+                moment for moment in selection.selected if not self._skipped_source(moment, test_settings)
             ))
             if not selection.selected:
                 return VODAutomationResult(vod_id, "completed", processing, selection,
@@ -480,14 +480,14 @@ class VODAutomationPipeline:
         loud = profile["rest"] > LOUD_MUSIC_REST and profile["rest_level"] > LOUD_MUSIC_DB
         return "clean" if loud and float(moment.get("gemini_score") or 0) >= KEEP_SCORE else "drop"
 
-    def _skipped_emotion(self, moment: dict[str, Any], test_settings: dict[str, Any]) -> bool:
-        """A moment found by voice emotion alone that is not rendered: always on LiveActions!
-        (owner, 2026-12-11), on PeakMoments only in an A/B test's "skip_emotion" variant."""
-        if moment.get("source") != "emotion":
-            return False
+    def _skipped_source(self, moment: dict[str, Any], test_settings: dict[str, Any]) -> bool:
+        """A moment not rendered because of what found it. Voice emotion alone: always on
+        LiveActions! (owner, 2026-12-11), on PeakMoments only in an A/B test's "skip_emotion"
+        variant. The chat alone: on PeakMoments only, in an A/B test's "skip_chat" variant."""
+        source = moment.get("source")
         if moment.get("channel") == "irl":
-            return bool(test_settings.get("skip_emotion"))
-        return self.skip_gaming_emotion
+            return source in ("emotion", "chat") and bool(test_settings.get(f"skip_{source}"))
+        return source == "emotion" and self.skip_gaming_emotion
 
     def _frozen(self, vod_id: str, moment: dict[str, Any]) -> bool:
         """Whether a game Short's screen does not move (a menu, a still picture): never rendered.

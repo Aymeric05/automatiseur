@@ -210,10 +210,14 @@ class VODAutomationPipelineTests(unittest.TestCase):
         self.assertTrue(rendered.shorts.shorts)
         moment = {"start": 0.0, "end": 30.0, "channel": "gaming", "source": "emotion"}
         irl = {**moment, "channel": "irl"}
-        self.assertTrue(pipeline._skipped_emotion(moment, {}))
-        self.assertFalse(pipeline._skipped_emotion({**moment, "source": "chat"}, {}))
-        self.assertFalse(pipeline._skipped_emotion(irl, {}))
-        self.assertTrue(pipeline._skipped_emotion(irl, {"skip_emotion": True}))  # A/B variant B
+        self.assertTrue(pipeline._skipped_source(moment, {}))
+        self.assertFalse(pipeline._skipped_source({**moment, "source": "chat"}, {}))
+        self.assertFalse(pipeline._skipped_source(irl, {}))
+        self.assertTrue(pipeline._skipped_source(irl, {"skip_emotion": True}))  # A/B variant B
+        chat = {**irl, "source": "chat"}
+        self.assertFalse(pipeline._skipped_source(chat, {"skip_emotion": True}))
+        self.assertTrue(pipeline._skipped_source(chat, {"skip_chat": True}))  # A/B irl_no_chat_v1
+        self.assertFalse(pipeline._skipped_source({**moment, "source": "chat"}, {"skip_chat": True}))  # gaming keeps chat
 
     def test_a_stream_on_camera_is_never_checked_for_a_frozen_picture(self):
         from twitch_auto_clipper.vod_pipeline import VODAutomationPipeline

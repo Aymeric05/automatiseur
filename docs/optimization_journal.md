@@ -33,6 +33,10 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents 2026-12-13 (miniatures 3 hauts/3 bas non vus) : hauts = facecam + jeu avec 1-2 mots (OH MY LAWD, YO!,
+  sons de CaseOh 0.6-2.1 M) ; bas = ecran de patch notes WoW (Hunters SAD, Rogues BUFFED) et RP NoPixel (poesie, 1.1 k).
+  Confirme les lignes du 12-09/12-11. Production 7 j : >40s 36 pub/13 res/129 jetes (72 %) vs 25-40s 30/11/61 (60 %),
+  transcript 21/2/77 (77 %) vs chat 38/23/95 (61 %) : va dans le sens des reglages du proprietaire du 12-11 (25-45 s, chat).
 - Concurrents 12-03/12-10 (27 Shorts, 2026-12-11) : hauts = son/evenement drole vu a l'ecran avec la facecam (CaseOh
   sound effects 6.5x, timing 5.1x) ; bas = annonces d'equilibrage/patch notes (Rogues BUFFED 0.25x, Hunters Are SAD
   0.12x, miniature = ecran de texte). Confirme la regle du guide du 12-09. Production 7 j : WoW 23 pub/14 res/47 jetes,
@@ -226,6 +230,10 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- Test irl_no_chat_v1 lance (2026-12-13) : moments reperes par le chat seul non rendus (B, reglage skip_chat). Base :
+  poids appris source=chat -0.8/-0.7/-0.6/-0.6 du 11-13 au 12-13 (un mois), 7 j : 10 pub/3 res/9 jetes.
+  Concurrents 12-13 (miniatures 3 hauts/3 bas) : hauts = visage + scene/geste, legende courte (Burger EVIL 1 M, Joe vs
+  Ronaldo 0.6 M) ; bas = Hasan qui lit un communique/politique (2-4 k), titres longs. Confirme irl_on_camera.
 - Test irl_no_emotion_v1 lance (2026-12-12) : moments reperes par l'emotion vocale seule non rendus (B). Base :
   source=emotion -0.5, emotion=crying -0.6 (poids appris), emotion = source la plus publiee (49 %) ; meme constat
   du proprietaire sur LiveActions! (12-11, mediane 628 vues, aucun hit). Coherence 12-12 : 2/4 debuts en plein sujet
@@ -409,6 +417,8 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-13 | A/B irl_no_chat_v1 : moments reperes par le chat seul non rendus (b: skip_chat, nouveau reglage experiments.py) | perf meilleure (appris source=chat -0.6 depuis un mois) | retention_pct, perf of B vs A | pending |
+| 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
 | 2026-12-12 | A/B irl_no_emotion_v1 : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion, nouveau reglage experiments.py) | perf/retention meilleures (appris source=emotion -0.5, crying -0.6) | retention_pct, perf of B vs A | pending |
 | 2026-12-11 | LiveActions! after the owner's analysis request (own published Shorts 11-02/12-03, GTA left out, views at 3 days): ideal 25-45 s instead of 45-90 (25-30 s median 3354 and 81% retention, 60 s+ median 641 and 41%), the 25 s floor removed and gaming_full_scene_v1 (55-90 s) stopped; chat-spotted moments +10 in the reserve ranking (4 of the 5 biggest hits); voice-emotion moments no longer rendered (median 628, no hit); hooks always statements (question hooks: 8, no hit). Do not lengthen game Shorts again on competitors' numbers: they are single-streamer channels with loyal audiences | more LiveActions! hits (views_3d mean, Shorts over 3000) | views_3d median and mean, retention, length of published Shorts, chat share | pending |
 | 2026-12-11 | MAX_QUEUED_JOBS 40 -> 30 (recul) : cles Gemini toutes saturees de plus en plus tot (12-08 23:23, 12-09 20:34, 12-10 12:43 heure locale), VOD renvoyees au lendemain | quota reparti sur la journee, file en attente Gemini qui ne grossit plus | heure de saturation, VOD rendues/24h, renvois quota | pending |
@@ -472,6 +482,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-13 - test irl_no_chat_v1, palier Gemini TOP_STREAMER_CLIP_BUDGET 25 -> 30
+
+- Gaming : coherence 4/4 acceptable (quiz, 1v1 LoL, raids WoW). Miniatures : confirme facecam + son/evenement en haut,
+  patch notes en bas. Pas de test (reglages du 12-11 en mesure). Guide hebdo du 12-16.
+- IRL : coherence 3/4 (un debut "Yeah, this is a live stream...", 2e "Yeah" en 3 j, a surveiller). irl_no_emotion_v1
+  A/B 0 mesure. Nouveau test irl_no_chat_v1 (chat seul non rendu).
+- Debit 20 VOD/24h, file 22, 0 job jete file pleine, ~280 min de travail sur 3 workers (PC peu charge, VOD rares) ;
+  Gemini loin de la cible : palier 1 (budget top 25 -> 30). Prochain controle : effet du palier 12-14/15.
 
 ### 2026-12-12 - test irl_no_emotion_v1, aucun test gaming (changements du proprietaire du 12-11 en mesure)
 
@@ -540,15 +559,6 @@ ones, and moves them to the entries.
 - Debit 20 VOD/24h, file 40, 145 jobs jetes file pleine. ~236 requetes (4 cles), saturation ~19:42 UTC comme hier :
   pas de palier. Prochain controle : verdicts >= 2026-12-08.
 
-### 2026-11-30 - fin sur une consigne de quiz sans "?", fix
-
-- Gaming : coherence 3/4 ; un Short de quiz finit sur la question suivante sans "?" ("Name an Olympic ...
-  gold medalist to Paris 2024.") : fix _past_question (consigne "Name a/Guess" = question), test ajoute.
-  gaming_visible_event_v1 A 1 / B 3 mesures. Production : <25s 9 pub/0 res/25 jetes, emotion 5/3/21 (a suivre).
-- IRL : coherence 4/4 acceptable (ghillie suit, violon, gadget). irl_on_camera_v1 A 6 / B 4. Rien a corriger.
-- Debit 23 VOD/24h, file 40, 200 jobs jetes file pleine. ~229 requetes, saturation 19:46 UTC (cible : soir) :
-  pas de palier. Guide hebdo le 2026-12-05. Prochain controle : verdicts >= 2026-12-08.
-
 ### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
 
 - 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
@@ -576,8 +586,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-29)
+### earlier (2026-10-23 to 2026-11-30)
 
+- 11-30 : fin sur une consigne de quiz sans "?" corrigee (_past_question) ; 23 VOD/24h, saturation 19:46 UTC.
 - 11-29 : recul MAX_QUEUED_JOBS valide (saturation ~20:10 UTC au lieu de 15:29, 20 VOD/24h) ; coherence correcte.
 - 11-28 : irl_short_v1 retire (perf egale, retention A 70.9 vs 65.6) ; gaming_visible_event_v1 et irl_on_camera_v1 lances ; MAX_QUEUED_JOBS 50 -> 40 (cles saturees a 15:29 UTC) ; 30 VOD/24h.
 - 11-25 : aucun bug, app fermee la nuit (voulu) ; floutage OCR des gros mots : rendu ~20 min pour 11 Shorts.

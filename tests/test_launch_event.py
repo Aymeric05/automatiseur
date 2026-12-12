@@ -9,7 +9,7 @@ from twitch_auto_clipper import launch_event
 from twitch_auto_clipper.shorts_metadata import build_short_metadata
 from twitch_auto_clipper.twitch_api import LiveStream
 from twitch_auto_clipper.twitch_monitor import MonitoredStream, MonitoringCycle, TwitchStreamMonitor
-from twitch_auto_clipper.vod_acquisition import TwitchVODAcquisitionManager
+from twitch_auto_clipper.vod_acquisition import TOP_STREAMER_CLIP_BUDGET, TwitchVODAcquisitionManager
 
 DURING = launch_event.END - timedelta(days=3)
 AFTER = launch_event.END + timedelta(minutes=1)
@@ -53,7 +53,7 @@ def test_queue_puts_gta_6_first_with_the_top_list_treatment_then_returns_to_norm
         jobs = manager._jobs
         ranked = lambda: [s for s, _ in sorted(jobs.items(), key=lambda e: manager._priority(*e))]
         assert ranked() == ["gta6", "big"]
-        assert manager._budget("gta6", 5, "Grand Theft Auto VI") == 25
+        assert manager._budget("gta6", 5, "Grand Theft Auto VI") == TOP_STREAMER_CLIP_BUDGET
         assert manager._max_age(jobs["gta6"]) == timedelta(days=3)
         clock[0] = AFTER  # exactly the behaviour before the launch week
         assert ranked() == ["big", "gta6"]

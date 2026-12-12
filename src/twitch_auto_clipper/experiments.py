@@ -11,6 +11,7 @@ Settings a test can change (variant "B" only):
 - ``trim_rules`` and ``ideal_seconds``: rules and target length for each Short's bounds;
 - ``cold_open``: false turns the cold open off.
 - ``skip_emotion``: true drops the moments found by voice emotion alone before they are rendered.
+- ``skip_chat``: true drops the moments found by the chat alone before they are rendered (PeakMoments).
 """
 
 from __future__ import annotations
