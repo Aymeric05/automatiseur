@@ -30,6 +30,7 @@ MAX_JOB_AGE_SECONDS = 48 * 3600
 TOP_STREAMER_JOB_AGE_SECONDS = 3 * 24 * 3600  # owner, 2026-11-17
 TOP_STREAMER_MAX_ATTEMPTS = 12  # past the 8th try, one every 6 hours: about 1.5 days of failures
 TOP_STREAMER_CLIP_BUDGET = 30  # moments asked to Gemini for a streamer of the top list
+GTA_V_NAMES = frozenset({"grand theft auto v", "gta v", "gta 5"})  # Twitch category names: budget halved
 # About what the worker processes within MAX_JOB_AGE_SECONDS: worse jobs are dropped.
 MAX_QUEUED_JOBS = 30
 # Live clipping (LIVE_CLIPPING=1): a stream still live is processed in parts of
@@ -541,7 +542,10 @@ class TwitchVODAcquisitionManager:
     def _budget(self, login: str, budget: int, game_name: str | None = None) -> int:
         # Also applies to jobs queued before the streamer joined the list.
         if budget > 0 and (login.lower() in self.top_streamers or launch_event.boosted(game_name, self._clock())):
-            return max(budget, TOP_STREAMER_CLIP_BUDGET)
+            budget = max(budget, TOP_STREAMER_CLIP_BUDGET)
+        if budget > 1 and (game_name or "").strip().lower() in GTA_V_NAMES:
+            # 89 % of GTA V renders were thrown away: Gemini keeps only its best half.
+            budget //= 2
         return budget
 
     def _abandon_locked(self, stream_id: str, vod_id: str | None, error: str) -> None:

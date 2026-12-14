@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
@@ -237,6 +238,17 @@ class VODAcquisitionTests(unittest.TestCase):
         manager.process_cycle(MonitoringCycle(ended_streams=(live,)))
         [acquisition] = list(manager.acquire_due())
         self.assertEqual((acquisition.clip_budget, acquisition.peak_viewers), (TOP_STREAMER_CLIP_BUDGET, 10_000))
+
+    def test_gta_v_gets_half_the_budget(self) -> None:
+        manager = TwitchVODAcquisitionManager(
+            api_client=self.client, input_dir=self.root / "input", state_path=self.root / "state" / "vods.json",
+            downloader=self.download, clock=self.clock, top_streamers=frozenset({"LOGIN"}),
+        )
+        live = monitored_stream(budget=5)
+        live = MonitoredStream(replace(live.stream, game_name="Grand Theft Auto V"), 5)
+        manager.process_cycle(MonitoringCycle(ended_streams=(live,)))
+        [acquisition] = list(manager.acquire_due())
+        self.assertEqual(acquisition.clip_budget, TOP_STREAMER_CLIP_BUDGET // 2)
 
     def test_biggest_peak_goes_first_even_if_it_ended_last(self) -> None:
         manager = self.manager()
