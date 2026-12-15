@@ -42,10 +42,19 @@ def publish_reel(path: Path, token: str, user_id: str, caption: str,
     """Publish the video as a Reel (also shown in the profile grid). Returns the media id."""
     query = urllib.parse.urlencode({"media_type": "REELS", "upload_type": "resumable",
                                     "caption": caption[:CAPTION_MAX_LENGTH]})
-    container = _request(f"{GRAPH}/{user_id}/media?{query}", token, method="POST")
     video = path.read_bytes()
-    _request(container["uri"], token, data=video, method="POST",
-             headers={"offset": "0", "file_size": str(len(video))})
+    for attempt in (1, 2):
+        container = _request(f"{GRAPH}/{user_id}/media?{query}", token, method="POST")
+        try:
+            _request(container["uri"], token, data=video, method="POST",
+                     headers={"offset": "0", "file_size": str(len(video))})
+            break
+        except InstagramError:
+            # The upload sometimes fails with "ProcessingFailedError" (said non-retriable) although
+            # the same file goes through later: once more, in a fresh container.
+            if attempt == 2:
+                raise
+            sleep(30)
     waited = 0.0
     while True:
         status = _request(f"{GRAPH}/{container['id']}?fields=status_code,status", token)

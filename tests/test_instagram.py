@@ -22,3 +22,25 @@ def test_publish_reel_creates_uploads_waits_then_publishes(tmp_path, monkeypatch
     assert calls[1] == ("POST", "https://rupload.facebook.com/ig-api-upload/c1", b"abc",
                         {"offset": "0", "file_size": "3"})
     assert [c[1].rsplit("/", 1)[-1] for c in calls[2:]] == ["c1", "c1", "media_publish"]
+
+
+def test_a_failed_upload_is_tried_once_more_in_a_fresh_container(tmp_path, monkeypatch):
+    video = tmp_path / "short.mp4"
+    video.write_bytes(b"abc")
+    uploads = []
+
+    def fake_request(url, token, data=None, headers=None, method="GET"):
+        if "/me1/media?" in url:
+            return {"id": f"c{len(uploads)}", "uri": f"https://rupload/c{len(uploads)}"}
+        if url.startswith("https://rupload/"):
+            uploads.append(url)
+            if len(uploads) == 1:
+                raise instagram.InstagramError("HTTP 400: ProcessingFailedError")
+            return {"success": True}
+        if "fields=status_code" in url:
+            return {"status_code": "FINISHED"}
+        return {"id": "m1"}
+
+    monkeypatch.setattr(instagram, "_request", fake_request)
+    assert instagram.publish_reel(video, "tok", "me1", "t", sleep=lambda s: None) == "m1"
+    assert uploads == ["https://rupload/c0", "https://rupload/c1"]
