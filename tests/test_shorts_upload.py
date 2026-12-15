@@ -284,6 +284,9 @@ class PublishNextTests(unittest.TestCase):
             self.assertEqual(list(self.tmp.glob("weak_*_short.mp4")), [])  # deleted at once
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 50}, "someone", "v9", 2))
             self.assertTrue(uploader.would_enter_reserve({"gemini_score": 95}, "someone", "v9", 2))
+            # A better moment of the same VOD already admitted takes one of the 2 places.
+            self.assertFalse(uploader.would_enter_reserve({"gemini_score": 85}, "someone", "v9", 2, ahead=1))
+            self.assertFalse(uploader.would_enter_reserve({"gemini_score": 99}, "someone", "v9", 2, ahead=2))
 
     def test_shorts_rendered_without_the_profanity_filter_are_never_published(self):
         self._vod("old", [99])

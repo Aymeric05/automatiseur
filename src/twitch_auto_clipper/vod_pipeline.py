@@ -140,7 +140,7 @@ class VODAutomationPipeline:
         focus_finder: Callable[[str, list[float]], list[dict[str, Any]]] | None = None,
         scene_finder: Callable[[str, float, float], list[float]] | None = None,
         moment_trimmer: Callable[..., list[dict[str, Any] | None]] | None = None,
-        reserve_gate: Callable[[dict[str, Any], str, str, int], bool] | None = None,
+        reserve_gate: Callable[..., bool] | None = None,  # (moment, login, vod_id, budget, ahead=0)
         skip_gaming_emotion: bool = False,
         still_checker: Callable[..., float] | None = None,
         speaker_finder: Callable[[Path, list[dict[str, Any]], list[dict[str, Any]]], list[list[list[float]]]] | None = None,
@@ -333,10 +333,13 @@ class VODAutomationPipeline:
             for moment in selection.selected
         ))
         if self.reserve_gate is not None:
-            selection = replace(selection, selected=tuple(
-                moment for moment in selection.selected
-                if self.reserve_gate(moment, processing.broadcaster_login, vod_id, processing.clip_budget)
-            ))
+            # Best moments first: each one admitted takes a place the next ones of this VOD cannot have.
+            admitted: list[dict[str, Any]] = []
+            for moment in sorted(selection.selected, key=lambda m: -float(m.get("gemini_score") or 0)):
+                ahead = sum(other["channel"] == moment["channel"] for other in admitted)
+                if self.reserve_gate(moment, processing.broadcaster_login, vod_id, processing.clip_budget, ahead):
+                    admitted.append(moment)
+            selection = replace(selection, selected=tuple(m for m in selection.selected if m in admitted))
             funnel.append(f"{len(selection.selected)} admis en reserve")
             if not selection.selected:
                 return VODAutomationResult(

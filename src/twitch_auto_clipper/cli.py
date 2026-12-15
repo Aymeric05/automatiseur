@@ -861,8 +861,8 @@ def main() -> int:
             skip_gaming_emotion=True,  # voice-emotion moments do worst on LiveActions!
             # A moment that would be pushed out of its channel's reserve right away is never rendered.
             reserve_gate=(
-                lambda moment, login, vod_id, budget: {u.channel: u for u in uploaders}[moment["channel"]]
-                .would_enter_reserve(moment, login, vod_id, budget)
+                lambda moment, login, vod_id, budget, ahead=0: {u.channel: u for u in uploaders}[moment["channel"]]
+                .would_enter_reserve(moment, login, vod_id, budget, ahead=ahead)
             ) if uploaders else None,
         )
         # A VOD that could not enter its channel's reserve is not even downloaded.

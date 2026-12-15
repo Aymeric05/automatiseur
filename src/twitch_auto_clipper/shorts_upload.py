@@ -415,14 +415,17 @@ class VODShortsUploader:
         }
 
     def would_enter_reserve(
-        self, moment: dict[str, Any], login: str, vod_id: str, clip_budget: int, game: str = "",
+        self, moment: dict[str, Any], login: str, vod_id: str, clip_budget: int, game: str = "", ahead: int = 0,
     ) -> bool:
         """Whether a moment, once rendered, would rank among this channel's best ``RENDER_RANK``.
 
-        One that would be deleted right away is never rendered.
+        One that would be deleted right away is never rendered. ``ahead``: better moments of the
+        same VOD already admitted, which will take their places in the ranking too.
         """
+        if ahead >= self.render_rank:
+            return False
         ready = self._ready_shorts()
-        if len(ready) < self.render_rank:
+        if len(ready) + ahead < self.render_rank:
             return True
         key = self._rank_key(ready)
         ready.sort(key=key, reverse=True)
@@ -439,7 +442,7 @@ class VODShortsUploader:
             metadata=ShortMetadata(title="", description=""),
             game=game,
         )
-        return key(candidate) > key(ready[self.render_rank - 1])
+        return key(candidate) > key(ready[self.render_rank - 1 - ahead])
 
     def _rank_bonus(self, login: str) -> int:
         rank = self.streamer_ranks.get(login)
