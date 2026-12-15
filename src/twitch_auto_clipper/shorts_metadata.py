@@ -137,7 +137,7 @@ def build_short_metadata(
     short_quote = " ".join(quote_words[:QUOTE_MAX_WORDS])
     if len(quote_words) > QUOTE_MAX_WORDS:
         short_quote += "…"
-    if written and name.lower() not in written.lower():
+    if written and name.lower().replace(" ", "") not in written.lower().replace(" ", ""):  # "KaiCenat" = "Kai Cenat"
         written = f"{name}: {written}"  # the streamer's name always shows
     title = _truncate(written or f"{name}: “{short_quote}”", TITLE_MAX_LENGTH)
     gta6 = launch_event.boosted(game_name)

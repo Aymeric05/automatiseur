@@ -69,6 +69,11 @@ class ShortsMetadataTests(unittest.TestCase):
             segments=SEGMENTS, clip_start=5.0, clip_end=19.0, title="Streamer loses it",
         )
         self.assertEqual(named.title, "Streamer loses it")  # the name is already there
+        spaced = build_short_metadata(
+            broadcaster_name="KaiCenat", broadcaster_login="kaicenat", vod_id="123",
+            segments=SEGMENTS, clip_start=5.0, clip_end=19.0, title="Kai Cenat loses it",
+        )
+        self.assertEqual(spaced.title, "Kai Cenat loses it")  # no "KaiCenat: Kai Cenat"
 
     def test_swear_words_are_masked_in_title_and_description(self):
         segments = [{"start": 0.0, "end": 3.0, "text": "what the fuck was that shit bro"}]
