@@ -32,9 +32,24 @@ class SubtitleTests(unittest.TestCase):
             )
             content = output_path.read_text(encoding="utf-8-sig")
 
-        # A whole group at a time, lowercase, popping in; shown until the next group starts.
-        self.assertIn("Dialogue: 0,0:00:00.00,0:00:01.80,Default,,0,0,0,," + BOUNCE + "hello world this", content)
+        # Each word shows when it is said (the rest of the group transparent), lowercase; the group pops in once.
+        self.assertIn("Dialogue: 0,0:00:00.00,0:00:00.60,Default,,0,0,0,," + BOUNCE + "hello{\\alpha&HFF&} world this", content)
+        self.assertIn("Dialogue: 0,0:00:00.60,0:00:01.30,Default,,0,0,0,,hello world{\\alpha&HFF&} this", content)
+        self.assertIn("Dialogue: 0,0:00:01.30,0:00:01.80,Default,,0,0,0,,hello world this", content)
         self.assertIn("Dialogue: 0,0:00:01.80,0:00:02.40,Default,,0,0,0,," + BOUNCE + "works", content)
+
+    def test_a_group_never_shows_the_next_sentence(self) -> None:
+        segments = [{"start": 0.0, "end": 3.0, "words": [
+            {"word": "Stop.", "start": 0.0, "end": 0.5},
+            {"word": "Next", "start": 1.0, "end": 1.4},
+            {"word": "one", "start": 1.5, "end": 2.0},
+        ]}]
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_path = Path(temporary_directory) / "captions.ass"
+            generate_ass_subtitles(segments, output_path, max_words=3)
+            content = output_path.read_text(encoding="utf-8-sig")
+        self.assertIn(BOUNCE + "stop.\n", content)  # alone: "next" is another sentence
+        self.assertIn(BOUNCE + "next{\\alpha&HFF&} one", content)
 
     def test_generate_ass_ignores_words_outside_clip(self) -> None:
         segments = [

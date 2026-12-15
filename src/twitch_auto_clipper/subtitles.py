@@ -199,8 +199,8 @@ def generate_ass_subtitles(
     ``position`` (x, y in the 1080x1920 Short) centers the line on that point
     instead (the split layout puts it where the camera meets the screen).
 
-    Each group of ``max_words`` appears whole when its first word is said, with a
-    small bounce (``BOUNCE``: small and blurred, a bit too big, then its size), in
+    Each word appears when it is said, in groups of at most ``max_words`` that stop at the
+    end of a sentence; a group comes in with a small bounce (``BOUNCE``: small and blurred, a bit too big, then its size), in
     lowercase white with a thick dark outline, low on the Short (above YouTube's and TikTok's
     buttons and caption, which cover the bottom fifth).
     """
@@ -212,18 +212,35 @@ def generate_ass_subtitles(
     if clip_end is None:
         clip_end = float("inf")
     words = _words_from_segments(segments, clip_start, clip_end)
+    # Groups of at most max_words that never run into the next sentence.
+    groups: list[list[dict[str, Any]]] = [[]]
+    for word in words:
+        if len(groups[-1]) == max_words:
+            groups.append([])
+        groups[-1].append(word)
+        if word["text"][-1] in ".!?":
+            groups.append([])
+    groups = [group for group in groups if group]
     events: list[str] = []
     placed = r"{\an5\pos(%d,%d)}" % position if position else ""
-    for index in range(0, len(words), max_words):
-        group = words[index : index + max_words]
-        start = group[0]["start"]
+    for number, group in enumerate(groups):
         # Shown until the next group starts (no flicker between groups), at most a pause later.
-        following = words[index + max_words]["start"] if index + max_words < len(words) else group[-1]["end"]
-        end = max(start + 0.05, min(following, group[-1]["end"] + MAX_HOLD_SECONDS))
-        text = _join_words([_subtitle_word(word["text"].lower()) for word in group])
-        events.append(
-            f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,{placed}{BOUNCE}{text}"
-        )
+        following = groups[number + 1][0]["start"] if number + 1 < len(groups) else group[-1]["end"]
+        group_end = max(group[0]["start"] + 0.05, min(following, group[-1]["end"] + MAX_HOLD_SECONDS))
+        texts = [_subtitle_word(word["text"].lower()) for word in group]
+        # Each word shows when it is said: the words still to come are written transparent,
+        # so the line keeps its place while it fills up; the group bounces once, on its first word.
+        for shown, word in enumerate(group, start=1):
+            start = word["start"]
+            end = group[shown]["start"] if shown < len(group) else group_end
+            end = max(start + 0.05, end)
+            text = _join_words(texts[:shown])
+            if shown < len(group):
+                text += r"{\alpha&HFF&}" + _join_words(texts)[len(_join_words(texts[:shown])):]
+            effect = BOUNCE if shown == 1 else ""
+            events.append(
+                f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,{placed}{effect}{text}"
+            )
 
     content = """[Script Info]
 ScriptType: v4.00+
