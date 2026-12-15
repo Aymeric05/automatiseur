@@ -1,3 +1,4 @@
+import pytest
 import io
 import json
 from pathlib import Path
@@ -73,14 +74,12 @@ def test_a_short_is_published_publicly_once_tiktok_allows_it():
     assert body["post_info"]["title"] == "Speed Gets Shocked 😂 #twitch"
 
 
-def test_before_tiktok_audits_the_app_a_short_goes_to_the_drafts_never_private():
-    (how, _), sent = _publish_with(["SELF_ONLY"])  # an unaudited app may only post privately
-    assert how == "draft"
-    assert sent[1].full_url == tiktok.INBOX_INIT_URL
-    assert all(request.full_url != tiktok.DIRECT_INIT_URL for request in sent)
+def test_before_tiktok_audits_the_app_nothing_is_sent_no_draft():
+    with pytest.raises(tiktok.TikTokError, match="pas encore autorisee"):
+        _publish_with(["SELF_ONLY"])  # an unaudited app may only post privately
 
 
-def test_an_unaudited_app_refused_public_still_sends_a_draft():
+def test_an_unaudited_app_refused_public_sends_no_draft():
     sent = []
 
     def urlopen(request, timeout=0):
@@ -88,14 +87,11 @@ def test_an_unaudited_app_refused_public_still_sends_a_draft():
         if request.full_url == tiktok.CREATOR_INFO_URL:
             return FakeResponse(json.dumps({"data": {"privacy_level_options": ["PUBLIC_TO_EVERYONE", "SELF_ONLY"]},
                                             "error": {"code": "ok"}}).encode())
-        if request.full_url == tiktok.DIRECT_INIT_URL:
-            return FakeResponse(json.dumps({"error": {"code": "unaudited_client_can_only_post_to_private_accounts"}}).encode())
-        if request.full_url == tiktok.INBOX_INIT_URL:
-            return FakeResponse(json.dumps({"data": {"publish_id": "d1", "upload_url": "https://up"},
-                                            "error": {"code": "ok"}}).encode())
-        return FakeResponse(b"")
+        return FakeResponse(json.dumps({"error": {"code": "unaudited_client_can_only_post_to_private_accounts"}}).encode())
 
     with tempfile.TemporaryDirectory() as directory, patch("urllib.request.urlopen", side_effect=urlopen):
         video = Path(directory) / "short.mp4"
         video.write_bytes(b"x" * 25)
-        assert tiktok.publish(video, "token", "t") == ("draft", "d1")
+        with pytest.raises(tiktok.TikTokError):
+            tiktok.publish(video, "token", "t")
+    assert tiktok.INBOX_INIT_URL not in sent

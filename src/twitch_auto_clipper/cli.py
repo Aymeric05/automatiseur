@@ -789,14 +789,14 @@ def main() -> int:
             tiktok_token = args.youtube_token.with_name(TIKTOK_TOKEN_NAME)
 
             def send_to_tiktok(path: Path, metadata: Any) -> None:
-                """Each PeakMoments Short published on YouTube is published on TikTok too (a draft until
-                TikTok has audited the app, see tiktok.py)."""
+                """Each PeakMoments Short published on YouTube is published publicly on TikTok too, once
+                TikTok has audited the app (never as a draft, see tiktok.py)."""
                 hashtags = [line for line in metadata.description.splitlines() if line.startswith("#")][-1:]
                 caption = " ".join([metadata.title, *hashtags]).replace("#shorts ", "")
                 try:
                     token = tiktok.access_token(os.environ["TIKTOK_CLIENT_KEY"], os.environ["TIKTOK_CLIENT_SECRET"], tiktok_token)
-                    how, _ = tiktok.publish(path, token, caption)
-                    report(f"[tiktok] {'Publie' if how == 'public' else 'Brouillon envoye'} : {metadata.title}")
+                    tiktok.publish(path, token, caption)
+                    report(f"[tiktok] Publie : {metadata.title}")
                 except Exception as error:
                     report(f"[tiktok] Non envoye : {error}", True)
 

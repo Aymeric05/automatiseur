@@ -2,8 +2,7 @@
 
 Content Posting API. Direct Post (scope video.publish) publishes the Short publicly, with its
 title, as soon as TikTok allows it: an app TikTok has not audited may only post privately, so
-until then (``creator_info`` offers no public visibility) the Short goes to the account's inbox
-as a draft instead (scope video.upload), which the owner posts from the TikTok app.
+until then nothing is sent (the owner does not want drafts).
 
 The account is authorized once (``authorize``, Login Kit for Desktop: the
 browser comes back to ``REDIRECT_URI`` on this computer); the tokens are kept
@@ -114,24 +113,17 @@ def display_name(token: str) -> str:
 
 
 def publish(video: Path, token: str, title: str) -> tuple[str, str]:
-    """Publish ``video`` publicly when TikTok allows it, else send it as a draft.
+    """Publish ``video`` publicly. Never as a draft: the owner does not post drafts by hand.
 
-    Returns ("public" or "draft", TikTok's publish id).
+    Until TikTok has audited the app it may not post publicly: then nothing is sent and
+    TikTokError says so. Returns ("public", TikTok's publish id).
     """
-    try:
-        options = (_json_request(CREATOR_INFO_URL, token, {}).get("data") or {}).get("privacy_level_options") or []
-    except TikTokError:
-        options = []  # the token predates video.publish: drafts, as before
+    options = (_json_request(CREATOR_INFO_URL, token, {}).get("data") or {}).get("privacy_level_options") or []
     if PUBLIC not in options:
-        return "draft", upload_draft(video, token)
-    try:
-        return "public", direct_post(video, token, title, PUBLIC)
-    except TikTokError as error:
-        # creator_info offers public even to an app TikTok has not audited yet; posting then says
-        # "unaudited_client_can_only_post_to_private_accounts": a draft, as before the audit.
-        if "unaudited" not in str(error):
-            raise
-        return "draft", upload_draft(video, token)
+        raise TikTokError("publication publique pas encore autorisee (app TikTok en attente de validation)")
+    # creator_info may offer public to an unaudited app; posting then fails with
+    # "unaudited_client_can_only_post_to_private_accounts", raised as is.
+    return "public", direct_post(video, token, title, PUBLIC)
 
 
 def direct_post(video: Path, token: str, title: str, privacy: str) -> str:
