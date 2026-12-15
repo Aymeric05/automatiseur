@@ -232,6 +232,12 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   resultat (PVP zone 6.9x, passager eclate 3.8x, Waffle House 4.4x), tiers bas = reaction a une fin/cinematique
   (0.18x), systemes de jeu/drama (0.36-0.51x), conduite (0.79x) ; duree egale (90 vs 89 s). Miniatures hauts =
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
+- Concurrents (2026-12-16, 8 chaines, 74 Shorts depuis le 12-02) : tiers haut = reaction a un son/timing/evenement
+  vu en jeu (CaseOh son 16.5x, timing 9.9x ; Soda WoW flag pass 2.5x, 27-34 s), bas = horreur sombre, conduite,
+  classement "Ranking ... Moments", infobulle d'objet (0.6-0.85x). Duree haut 88 vs bas 80 s (pas un levier).
+- Production (2026-12-16, 7 j) : src=chat 57 pub / 77 jetes, src=transcript 9 / 43 (16 % publies) ; LoL (appris
+  +1.5) 3 pub / 23 jetes dont 17 d'une seule VOD Bausffs le 12-11 : rendre 18 Shorts d'une VOD depasse les
+  10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
 - 2026-12-15 : 3 des 4 derniers Shorts = HasanAbi qui lit/commente l'actu (veto climat, tweet G20, titre "compares to
@@ -408,6 +414,9 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
 - Concurrents (2026-11-28, 6 chaines, depuis le 11-20) : tiers bas = lecture de declarations/posts/actu (Ethan
   Klein 0.07x et 0.13x, Trump IA 0.16x, CIA 0.18x), tiers haut = invite ou scene vue (Mandy 7.3x, wingman
   3.5x) ; duree haut 64 s vs bas 45 s. -> test irl_on_camera_v1.
+- Concurrents (2026-12-16, 5 chaines, 86 Shorts depuis le 12-02) : tiers haut = duo dans la meme piece, animal,
+  action physique (8-48x), reaction de Hasan a une personne vue a l'image (4-5x) ; bas = lecture d'article, de
+  commentaires "@..." ou soundboard (0.4-0.6x). Confirme irl_on_camera_v1.
 
 ## Waiting for the owner
 
@@ -488,6 +497,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-16 - guide hebdo, aucun changement de code
+
+- Gaming : coherence 4/4 correcte (WoW, zombies, LoL). Guide hebdo reecrit (ideal 25-45 s comme les DEFAULTS
+  du 12-11 ; horreur sombre, conduite, classements, infobulles en bas). gaming_no_text_screen_v1 : 0 mesure.
+- IRL : coherence 2/4 debuts en plein passage lu (Hasan, meme VOD : "Nazism I will...", "You either become..."),
+  4/4 = Hasan actu ; pas de fix (lectures, regle deja en place ; Hasan non limite). Tests IRL en pause.
+- Debit 20 VOD/24h, file 9 ; les 4 cles fermees vers 22 h le 12-15 (app arretee 02-14 h) : cible atteinte,
+  pas de palier. Prochain controle : saturation sur une journee pleine (reculer si avant le soir).
 
 ### 2026-12-15 - test gaming_no_text_screen_v1 ; app arretee une bonne partie du 12-14/15
 
@@ -571,27 +589,10 @@ ones, and moves them to the entries.
   Old exe kept in tools/TwitchDownloaderCLI-1.56.5-backup (to roll back: copy it back).
   Check in the next report that chat downloads and "Echec du telechargement" are back to normal.
 
-### 2026-11-21 - owner: the app is sometimes closed on purpose
-
-- The owner sometimes closes the app's window (or turns the PC off). Periods with no log are not a
-  bug: do not investigate them, do not add a watchdog that restarts the app. Count VODs per hour
-  the app actually ran when judging throughput.
-
-### 2026-11-14 - owner's rule: whitelist streamers are never blacklisted
-
-- NEVER put a streamer of the owner's lists (top_streamers_gaming.txt, top_streamers_irl.txt,
-  favored_streamers.txt) in blocked_streamers.txt, automatically or by hand. The app now refuses
-  it (shorts_upload protected_streamers); kaicenat, added automatically on 11-10 after Short
-  MCqUlVRdGQs disappeared from YouTube about an hour after upload, was removed from the blacklist.
-  A problem on such a streamer's Short is only noted (and reported to the owner).
-- Cause found (owner's Studio screenshot): both kaicenat Shorts (MCqUlVRdGQs, HgqqMsPnaHQ) were
-  "Traitement abandonne" (YouTube processing failed, likely the PC shut down during publication),
-  not a takedown. Such a video vanishes from the API exactly like a removed one. Since 2026-11-14 the
-  app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
-  upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
-
 ### earlier (2026-10-23 to 2026-12-02)
 
+- 11-21 (proprietaire) : l'app est parfois fermee expres (fenetre ou PC) ; une periode sans log n'est pas un bug, pas de watchdog ; compter le debit sur les heures ou l'app tournait.
+- 11-14 (proprietaire) : JAMAIS de streamer des listes du proprietaire (top_streamers_*.txt, favored_streamers.txt) dans blocked_streamers.txt (l'app le refuse) ; un probleme sur leurs Shorts est seulement note. Les 2 Shorts kaicenat "disparus" = traitement YouTube abandonne (PC eteint), suivi depuis par youtube._wait_for_processing.
 12-01/12-02 : coherence correcte sauf lectures d'article irl coupees (fix du prompt de trim) ; journee de 503 Google le 12-02.
 
 - 11-30 : fin sur une consigne de quiz sans "?" corrigee (_past_question) ; 23 VOD/24h, saturation 19:46 UTC.
