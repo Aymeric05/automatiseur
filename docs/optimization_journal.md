@@ -26,6 +26,14 @@ Hard limits (never change): never declare "made for kids"; never delete the owne
 never empty the recycle bin, never touch other projects, never reveal .env contents or tokens;
 never run two instances of the app; ask the owner before anything irreversible or doubtful.
 
+Watch every run (owner via "Redif YTB", 2026-12-16):
+- COPYRIGHT FIRST: LiveActions! has 1 active copyright strike of 3 (4 Caedrel Shorts removed 2026-10-17,
+  Caedrel blocked since; expires ~mid-January 2027). 3 strikes = channel deleted: report any new copyright
+  removal at the top of the summary.
+- "[instagram] Non envoye" in monitor.log (LiveActions! Reels on @liveactionss, since 631fa1d): report it.
+- "[tiktok] Non envoye : publication publique pas encore autorisee" is normal until TikTok approves the app
+  (public posts only, no drafts, 13725c5): not a failure.
+
 ## Knowledge (accumulated, per channel)
 
 What the loop has learned and how strongly. Each line: the pattern, the evidence (number of
@@ -425,7 +433,11 @@ numbers, risks, how to undo) and in its daily summary. The owner answers by writ
 at the start of the line (or tells Claude); the next run applies the OK ones, drops the NON
 ones, and moves them to the entries.
 
-(aucune ; budget GTA V divise par 2 applique, commit fed8e3e)
+- (2026-12-16) Plafond de 8 Shorts rendus par VOD, sur les 2 chaines (au-dela, moments non rendus).
+  Pourquoi : sur 7 j, au-dela du 8e rendu d'une VOD, 33 rendus pour 6 publies (IRL 28/5, gaming 5/1) ; VOD Hasan
+  2959657806p1 : 21 rendus, 65 min de rendu, alors que l'IRL n'envoie que 4/jour ; VOD Bausffs du 12-11 : 18 rendus,
+  17 jetes. Gain : ~5 % de rendus en moins, un peu de quota Gemini (trim) et de disque. Risque : perdre un bon
+  moment d'une VOD tres riche (ils seraient remplaces par ceux d'autres VOD). Annuler : retirer la constante.
 
 ## Changes under evaluation
 
@@ -506,6 +518,8 @@ ones, and moves them to the entries.
   4/4 = Hasan actu ; pas de fix (lectures, regle deja en place ; Hasan non limite). Tests IRL en pause.
 - Debit 20 VOD/24h, file 9 ; les 4 cles fermees vers 22 h le 12-15 (app arretee 02-14 h) : cible atteinte,
   pas de palier. Prochain controle : saturation sur une journee pleine (reculer si avant le soir).
+- Infos de "Redif YTB" ajoutees aux regles (surveillance copyright, Instagram, TikTok). Instagram depuis 631fa1d :
+  1 Reel publie, 2 "Non envoye" (HTTP 400 ProcessingFailedError, 12-15 17:43 et 19:51). Proposition : plafond 8 rendus/VOD.
 
 ### 2026-12-15 - test gaming_no_text_screen_v1 ; app arretee une bonne partie du 12-14/15
 
