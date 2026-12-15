@@ -510,6 +510,13 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-16 (proprietaire) - PeakMoments fabrique en proportion de ses 4 publications/jour ; TikTok sans brouillons
+
+- Reserve et rang de rendu proportionnels aux publications du jour (base 10/jour) : PeakMoments (4/jour) garde 12 Shorts au lieu de 30 et ne rend que ce qui entrerait dans ses 6 meilleurs au lieu de 15. Moins de VOD IRL telechargees et traitees. LiveActions! inchange.
+- Proposition "8 rendus max par VOD" : pas encore decidee par le proprietaire (la mesure ci-dessus en couvre deja une partie pour l'IRL). A remesurer avant de la reproposer.
+- TikTok : publication publique seulement, plus aucun brouillon (13725c5). App TikTok "In review" (retard annonce par TikTok) : ne pas la retirer.
+- Instagram : un echec d'envoi est retente une fois dans un nouveau conteneur (c1baf6f).
+
 ### 2026-12-16 - guide hebdo, aucun changement de code
 
 - Gaming : coherence 4/4 correcte (WoW, zombies, LoL). Guide hebdo reecrit (ideal 25-45 s comme les DEFAULTS

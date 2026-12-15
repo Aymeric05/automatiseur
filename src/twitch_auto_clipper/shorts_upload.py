@@ -29,6 +29,9 @@ RESERVE_SIZE = 30
 # A moment is rendered only if it would rank among the best RENDER_RANK: the ones below are
 # almost always pushed out by better Shorts before being published (82 renders a day for 10).
 RENDER_RANK = 15
+# Both sizes are for 10 uploads a day: a channel publishing fewer keeps (and renders, and so
+# downloads) proportionally fewer, e.g. PeakMoments at 4 a day: a reserve of 12, the best 6 rendered.
+REFERENCE_DAILY_UPLOADS = 10
 # Only the best of a real choice goes out: below this many ready Shorts, wait for more
 # (an unused upload slot is not lost: it stays free until used).
 RESERVE_MIN_TO_PUBLISH = 5
@@ -137,6 +140,9 @@ class VODShortsUploader:
             if daily_upload_limit is not None
             else None
         )
+        share = min(1.0, (daily_upload_limit or REFERENCE_DAILY_UPLOADS) / REFERENCE_DAILY_UPLOADS)
+        self.reserve_size = round(RESERVE_SIZE * share)
+        self.render_rank = max(1, round(RENDER_RANK * share))
         self.schedule_path = output_dir / f"{prefix}publication_hour.json"
         self.top_streamers = frozenset(login.lower() for login in top_streamers)
         self.favored_streamers = frozenset(login.lower() for login in favored_streamers)
@@ -300,10 +306,10 @@ class VODShortsUploader:
         """
         ready = self._ready_shorts()
         ready.sort(key=self._rank_key(ready), reverse=True)
-        for item in ready[RESERVE_SIZE:]:
+        for item in ready[self.reserve_size:]:
             if not item.shared:  # the other channel may still publish it
                 self._delete_local(item.short.output_path)  # below the top 30: never kept
-        ready = ready[:RESERVE_SIZE]
+        ready = ready[:self.reserve_size]
         if self.channel == "gaming" and launch_event.active(self._clock()):
             # GTA 6 launch week: what LiveActions! keeps; PeakMoments only takes GTA 6 Shorts left out.
             self._write_manifest(self.output_dir / launch_event.KEPT_FILE,
@@ -416,7 +422,7 @@ class VODShortsUploader:
         One that would be deleted right away is never rendered.
         """
         ready = self._ready_shorts()
-        if len(ready) < RENDER_RANK:
+        if len(ready) < self.render_rank:
             return True
         key = self._rank_key(ready)
         ready.sort(key=key, reverse=True)
@@ -433,7 +439,7 @@ class VODShortsUploader:
             metadata=ShortMetadata(title="", description=""),
             game=game,
         )
-        return key(candidate) > key(ready[RENDER_RANK - 1])
+        return key(candidate) > key(ready[self.render_rank - 1])
 
     def _rank_bonus(self, login: str) -> int:
         rank = self.streamer_ranks.get(login)

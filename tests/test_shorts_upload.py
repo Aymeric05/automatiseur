@@ -732,3 +732,8 @@ class DailyQuotaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_channel_publishing_4_a_day_keeps_and_renders_proportionally_fewer(tmp_path):
+    uploader = VODShortsUploader(tmp_path, uploader=lambda *a, **k: None, publishing=False, daily_upload_limit=4)
+    assert (uploader.reserve_size, uploader.render_rank) == (12, 6)
