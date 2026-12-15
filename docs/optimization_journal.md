@@ -33,6 +33,10 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Test gaming_no_text_screen_v1 lance (2026-12-15) : pas de moment ou le streamer lit/commente un texte a l'ecran
+  (patch notes, annonce, post, chat). Base : 4 releves concurrents (11-28, 12-03/10, 12-13, 12-15 ; 6 chaines) ecrans
+  de texte 0.11-0.54x (Hunters Are SAD 18 k, Rogues BUFFED 36 k vs CaseOh sons/Wordle 2-3.6 M) ; regle voisine gagnante
+  en IRL (irl_on_camera_v1). Concurrents 12-15 : hauts = CaseOh 63-179 s, ne pas rallonger pour autant (regle du 12-11).
 - Concurrents 2026-12-13 (miniatures 3 hauts/3 bas non vus) : hauts = facecam + jeu avec 1-2 mots (OH MY LAWD, YO!,
   sons de CaseOh 0.6-2.1 M) ; bas = ecran de patch notes WoW (Hunters SAD, Rogues BUFFED) et RP NoPixel (poesie, 1.1 k).
   Confirme les lignes du 12-09/12-11. Production 7 j : >40s 36 pub/13 res/129 jetes (72 %) vs 25-40s 30/11/61 (60 %),
@@ -230,6 +234,10 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   scene de jeu + gros texte d'evenement, bas = webcam + question. -> test gaming_visible_event_v1.
 
 ### PeakMoments (irl)
+- 2026-12-15 : 3 des 4 derniers Shorts = HasanAbi qui lit/commente l'actu (veto climat, tweet G20, titre "compares to
+  Jesus") malgre les regles par defaut "pas de lecture/politique". Concurrents 12-15 : hauts 13-47 s, scene a plusieurs
+  (Kai Cenat Thanksgiving 6.5 M, Joe vs Ronaldo 1.9 M) ; bas 75-131 s, Hasan politique/statement (2-5 k). A suivre :
+  si ca continue, proposer au proprietaire une regle plus dure pour les VOD de commentaire.
 - Test irl_no_chat_v1 lance (2026-12-13) : moments reperes par le chat seul non rendus (B, reglage skip_chat). Base :
   poids appris source=chat -0.8/-0.7/-0.6/-0.6 du 11-13 au 12-13 (un mois), 7 j : 10 pub/3 res/9 jetes.
   Concurrents 12-13 (miniatures 3 hauts/3 bas) : hauts = visage + scene/geste, legende courte (Burger EVIL 1 M, Joe vs
@@ -408,15 +416,13 @@ numbers, risks, how to undo) and in its daily summary. The owner answers by writ
 at the start of the line (or tells Claude); the next run applies the OK ones, drops the NON
 ones, and moves them to the entries.
 
-- 2026-12-04 : LiveActions! - budget de clips divise par 2 pour les VOD Grand Theft Auto V (vod_acquisition) :
-  7 j = 4 publies/4 reserve/64 jetes (89 % des rendus GTA V pour rien), poids appris -0.7. Gain : ~30 rendus et
-  analyses de moins par semaine, places de file pour d'autres jeux. Risque : streamers whitelist GTA moins
-  representes (GTA 6 a venir pourrait relancer la categorie). Annuler : remettre le budget.
+(aucune ; budget GTA V divise par 2 applique, commit fed8e3e)
 
 ## Changes under evaluation
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | A/B irl_no_chat_v1 : moments reperes par le chat seul non rendus (b: skip_chat, nouveau reglage experiments.py) | perf meilleure (appris source=chat -0.6 depuis un mois) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
 | 2026-12-12 | A/B irl_no_emotion_v1 : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion, nouveau reglage experiments.py) | perf/retention meilleures (appris source=emotion -0.5, crying -0.6) | retention_pct, perf of B vs A | pending |
@@ -483,6 +489,15 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-15 - test gaming_no_text_screen_v1 ; app arretee une bonne partie du 12-14/15
+
+- Gaming : coherence 4/4 acceptable (echecs, R6 Vegas, chat spam ; une fin echecs sur la mise en place). Test
+  gaming_no_text_screen_v1 lance. Guide hebdo du 12-16.
+- IRL : coherence 4/4 sur les bornes, mais 3/4 = Hasan qui lit l'actu (a suivre). irl_no_emotion_v1 B 11/3 VOD,
+  A 0 ; irl_no_chat_v1 0 : attente.
+- Debit 5 VOD/24h : app arretee 12-14 ~01-16 h, 18-00 h, 12-15 02-14 h (volontaire) ; renvois Gemini = 503/504, pas
+  de quota. Palier TOP_STREAMER 30 pas encore mesurable sur une journee : pas de palier. Prochain controle : 12-16.
+
 ### 2026-12-15 (proprietaire) - PeakMoments bridee depuis le 11-02, tests IRL en pause, GTA V budget / 2
 
 - Analyse : mediane IRL a 3 j 1020 vues avant le 11-02, 4 apres (354 Shorts) ; duree, streamers, type inchanges.
@@ -548,26 +563,6 @@ ones, and moves them to the entries.
   24 VOD ; chat aussi) alors que yt-dlp les lit. Fix : une partie de live se lit par FFmpeg sur le flux HLS (yt-dlp,
   2 h en 20 s) si le CLI echoue, test. Le chat reste casse : proposition de mise a jour du CLI. Guide hebdo le 12-05.
 
-### 2026-12-02 - lectures d'article coupees en cours (irl), fix ; journee de 503 Gemini
-
-- Gaming : coherence 4/4 correcte (WoW PvP/donjon, GTA RP). gaming_visible_event_v1 A 11/8 VOD (perf 0.4, ret 59.2),
-  B 13/10 (0.4, 61.6) : on attend 20/6. Production : emotion 5 pub/6 res/29 jetes, pas d'action. Guide le 12-05.
-- IRL : 4 rendus d'une meme VOD de commentaire d'actu : 2 debutent au milieu d'un article lu, 1 finit sur le debut
-  d'une nouvelle lecture (2e jour) : regle du prompt de trim (lecture = du titre a la fin du passage + reaction), test.
-  irl_on_camera_v1 A 17/6 VOD (ret 39.7), B 13/5 (ret 92.9, vues 2) : on attend.
-- Debit 7 VOD/24h : app fermee ~02-11 h et 18-23 h (locale), et 503 Google 11:30-16:30 (473 pauses) puis quota
-  ferme ~16 h UTC. Cause externe, pas de palier. Prochain controle : verdicts >= 2026-12-08.
-
-### 2026-12-01 - rien a corriger, tests en attente
-
-- Gaming : coherence 4/4 correcte (4 Shorts PvP WoW, debut sur l'enjeu, fin sur le resultat). gaming_visible_event_v1
-  A 4 (4 VOD) / B 9 (7 VOD) : retention B 57.8 vs 33.8, trop tot. Production : emotion 4 pub/4 res/29 jetes (78 %,
-  transcript 69 %) : ecart faible, pas d'action. Guide du 11-28, prochain le 12-05.
-- IRL : coherence 3/4 (une lecture d'article qui commence en cours, meme VOD de commentaire, cas isole). irl_on_camera_v1
-  A 11 / B 8 mesures, 4 VOD chacun. 15 rendus/11 publies en 24 h.
-- Debit 20 VOD/24h, file 40, 145 jobs jetes file pleine. ~236 requetes (4 cles), saturation ~19:42 UTC comme hier :
-  pas de palier. Prochain controle : verdicts >= 2026-12-08.
-
 ### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
 
 - 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
@@ -595,7 +590,9 @@ ones, and moves them to the entries.
   app follows the processing after each upload (youtube._wait_for_processing): an abandoned one is an
   upload error, the Short is kept and sent again later. Both entries relabelled in published_shorts.json.
 
-### earlier (2026-10-23 to 2026-11-30)
+### earlier (2026-10-23 to 2026-12-02)
+
+12-01/12-02 : coherence correcte sauf lectures d'article irl coupees (fix du prompt de trim) ; journee de 503 Google le 12-02.
 
 - 11-30 : fin sur une consigne de quiz sans "?" corrigee (_past_question) ; 23 VOD/24h, saturation 19:46 UTC.
 - 11-29 : recul MAX_QUEUED_JOBS valide (saturation ~20:10 UTC au lieu de 15:29, 20 VOD/24h) ; coherence correcte.
