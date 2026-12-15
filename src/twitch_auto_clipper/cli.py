@@ -23,7 +23,7 @@ from .chat_activity import ChatActivityError, add_chat_messages, add_chat_signal
 from .competitors import refresh_competitors
 from .focus import GAMING_CHANNEL, IRL_CHANNEL, find_focus, scene_cuts, still_share
 from .speakers import media_speech
-from . import launch_event, tiktok
+from . import instagram, launch_event, tiktok
 from .onscreen import blur_profane_text
 from .transcription import transcribe_video
 from .trimming import trim_moments
@@ -800,9 +800,21 @@ def main() -> int:
                 except Exception as error:
                     report(f"[tiktok] Non envoye : {error}", True)
 
+            def send_to_instagram(path: Path, metadata: Any) -> None:
+                """Each LiveActions! Short published on YouTube is published as a Reel on @liveactionss."""
+                hashtags = [line for line in metadata.description.splitlines() if line.startswith("#")][-1:]
+                caption = " ".join([metadata.title, *hashtags]).replace("#shorts ", "")
+                try:
+                    instagram.publish_reel(path, os.environ["INSTAGRAM_ACCESS_TOKEN"],
+                                           os.environ["INSTAGRAM_USER_ID"], caption)
+                    report(f"[instagram] Publie : {metadata.title}")
+                except Exception as error:
+                    report(f"[instagram] Non envoye : {error}", True)
+
             uploaders.append(channel_uploader(
                 GAMING_CHANNEL, args.youtube_token, args.youtube_token.with_name(ANALYTICS_TOKEN_NAME),
                 expected_channel_id, True,
+                send_to_instagram if os.environ.get("INSTAGRAM_ACCESS_TOKEN") else None,
             ))
             irl_channel_id = os.environ.get("YOUTUBE_IRL_CHANNEL_ID", "")
             irl_token = args.youtube_token.with_name(IRL_TOKEN_NAME)
