@@ -7,7 +7,8 @@
       "description": "Moments reperes par l'emotion vocale seule non rendus sur PeakMoments (poids appris source=emotion -0.5, emotion=crying -0.6 ; 49 % des emotion publies mais vus mal ; meme constat du proprietaire sur LiveActions! le 12-11).",
       "b": {
         "skip_emotion": true
-      }
+      },
+      "paused": "2026-12-15: PeakMoments distribution cut since 2026-11-02 (median 4 views), results are noise"
     },
     {
       "id": "irl_no_chat_v1",
@@ -16,6 +17,18 @@
       "description": "Moments reperes par le chat seul non rendus sur PeakMoments (poids appris source=chat -0.6 a -0.8 depuis le 11-13, un mois ; 7 j : 10 pub/3 res/9 jetes).",
       "b": {
         "skip_chat": true
+      },
+      "paused": "2026-12-15: PeakMoments distribution cut since 2026-11-02 (median 4 views), results are noise"
+    },
+    {
+      "id": "gaming_no_text_screen_v1",
+      "channel": "gaming",
+      "started": "2026-12-15",
+      "description": "Pas de moment ou le streamer lit ou commente un texte a l'ecran (patch notes, annonce, post, chat) sur LiveActions! : concurrents 4 releves (11-28 a 12-15, 6 chaines) ecrans de texte/patch notes 0.11-0.54x leur mediane ; meme regle gagnante sur PeakMoments (irl_on_camera_v1).",
+      "b": {
+        "selection_rules": [
+          "Evite les moments ou le streamer lit ou commente un texte a l'ecran (patch notes, annonce d'equilibrage, post, article, message du chat) : rien ne se passe dans le jeu. Prefere une action ou un evenement visible en jeu et la reaction du streamer."
+        ]
       }
     }
   ]

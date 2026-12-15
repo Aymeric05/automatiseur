@@ -292,6 +292,8 @@ BANDWIDTH_CHECK_SECONDS = 3600  # the bandwidth is measured again every hour (on
 VOD_WORKERS = 3  # VODs processed at the same time (the GPU transcribes one at a time)
 PREFETCH_AHEAD = VOD_WORKERS + 1  # VODs kept downloaded: those being processed and the next one
 DEFAULT_DAILY_UPLOADS = 10  # known to pass in 24 h; beyond, one try an hour until YouTube refuses
+# PeakMoments: its views fell to a median of 4 on 2026-11-02; fewer, better Shorts while it recovers.
+IRL_DAILY_UPLOADS = 4
 DEFAULT_DAILY_GEMINI_REQUESTS = 20  # Gemini API free tier, per model and per day (each model)
 
 
@@ -762,7 +764,7 @@ def main() -> int:
                     client_secrets_path=args.youtube_client_secrets,
                     token_path=token_path,
                     expected_channel_id=channel_id or None,
-                    daily_upload_limit=daily_uploads,
+                    daily_upload_limit=min(daily_uploads, IRL_DAILY_UPLOADS) if channel == IRL_CHANNEL else daily_uploads,
                     publishing=publishing,
                     privacy=upload_privacy,
                     top_streamers=frozenset(streamer_lists[channel]),

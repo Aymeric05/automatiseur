@@ -14,6 +14,7 @@ class ExperimentTests(unittest.TestCase):
                 {"id": "short_titles", "channel": "irl", "b": {"selection_rules": ["Titles under 35 characters."]}},
                 {"id": "no_cold_open", "channel": "irl", "b": {"cold_open": False}},
                 {"id": "gaming_only", "channel": "gaming", "b": {"ideal_seconds": [20, 40]}},
+                {"id": "paused_one", "channel": "irl", "paused": "why", "b": {"skip_chat": True}},
             ]}), encoding="utf-8")
             sides = [variant("short_titles", str(vod)) for vod in range(200)]
             self.assertTrue(80 < sides.count("B") < 120)  # about half

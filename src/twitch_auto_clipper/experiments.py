@@ -57,7 +57,8 @@ def running(channel: str, path: Path = CONFIG) -> list[dict[str, Any]]:
         tests = json.loads(path.read_text(encoding="utf-8")).get("experiments", [])
     except (OSError, json.JSONDecodeError, AttributeError):
         return []
-    return [test for test in tests if isinstance(test, dict) and test.get("channel") == channel and test.get("id")]
+    return [test for test in tests if isinstance(test, dict) and test.get("channel") == channel and test.get("id")
+            and not test.get("paused")]  # paused: kept for the record, applied to no VOD
 
 
 def variant(test_id: str, vod_id: str) -> str:

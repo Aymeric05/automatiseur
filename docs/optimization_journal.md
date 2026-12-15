@@ -483,6 +483,15 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-15 (proprietaire) - PeakMoments bridee depuis le 11-02, tests IRL en pause, GTA V budget / 2
+
+- Analyse : mediane IRL a 3 j 1020 vues avant le 11-02, 4 apres (354 Shorts) ; duree, streamers, type inchanges.
+  Le 11-02 : 2 Shorts Emiru retires par YouTube, 1 bloque dans 2 pays (musique). Cause non prouvee (pas de strike vu).
+- IRL : 4 uploads/jour (IRL_DAILY_UPLOADS, cli.py) au lieu de 10. HasanAbi NE PAS limiter (proprietaire : pas de preuve).
+- irl_no_emotion_v1 et irl_no_chat_v1 en pause ("paused" dans experiments.json) : a 2-7 vues, tout A/B IRL est du bruit.
+  Ne pas relancer de test IRL tant que la mediane IRL n'est pas remontee (> 100 vues a 3 j).
+- Gaming : VOD GTA V a la moitie du budget de clips (GTA_V_NAMES, vod_acquisition.py), proposition du 12-04 acceptee.
+
 ### 2026-12-13 - test irl_no_chat_v1, palier Gemini TOP_STREAMER_CLIP_BUDGET 25 -> 30
 
 - Gaming : coherence 4/4 acceptable (quiz, 1v1 LoL, raids WoW). Miniatures : confirme facecam + son/evenement en haut,
