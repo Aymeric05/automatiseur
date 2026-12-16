@@ -289,7 +289,7 @@ DEFAULT_DOWNLOAD_KBPS = 1000  # VOD download cap floor (~8 Mbit/s); DOWNLOAD_MAX
 SPEED_TEST_URL = "https://speed.cloudflare.com/__down?bytes=50000000"
 DOWNLOAD_SHARE = 0.25  # share of the measured bandwidth given to the VOD downloads
 BANDWIDTH_CHECK_SECONDS = 3600  # the bandwidth is measured again every hour (one bad start-up measure no longer caps a day)
-VOD_WORKERS = 3  # VODs processed at the same time (the GPU transcribes one at a time)
+VOD_WORKERS = 4  # VODs processed at the same time (the GPU transcribes one at a time)
 PREFETCH_AHEAD = VOD_WORKERS + 1  # VODs kept downloaded: those being processed and the next one
 DEFAULT_DAILY_UPLOADS = 10  # known to pass in 24 h; beyond, one try an hour until YouTube refuses
 # PeakMoments: its views fell to a median of 4 on 2026-11-02; fewer, better Shorts while it recovers.

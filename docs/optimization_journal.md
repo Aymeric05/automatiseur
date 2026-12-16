@@ -425,6 +425,9 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
 - Concurrents (2026-12-16, 5 chaines, 86 Shorts depuis le 12-02) : tiers haut = duo dans la meme piece, animal,
   action physique (8-48x), reaction de Hasan a une personne vue a l'image (4-5x) ; bas = lecture d'article, de
   commentaires "@..." ou soundboard (0.4-0.6x). Confirme irl_on_camera_v1.
+- Miniatures (2026-12-17, 61 Shorts de 5 chaines depuis le 12-09) : hits (19-47 s, 12-52x) = streamer plein cadre
+  avec une legende courte qui pose la premisse au milieu ("Proof Burger is Evil", "Joe's Chat vs Ron's Chat") ;
+  bas = facecam + jeu en ecran partage (0.11x). Hasan : reaction a une personne (6-9x) > lecture politique (0.22x).
 
 ## Waiting for the owner
 
@@ -443,6 +446,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | pending |
 | 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | A/B irl_no_chat_v1 : moments reperes par le chat seul non rendus (b: skip_chat, nouveau reglage experiments.py) | perf meilleure (appris source=chat -0.6 depuis un mois) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
@@ -509,6 +513,18 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-17 - palier Gemini 2 : VOD_WORKERS 3 -> 4
+
+- Gaming : coherence 4/4 correcte (GTA, chasse, coop ; fins sur le resultat). gaming_no_text_screen_v1 A 2/1 VOD,
+  B 2/2 : attente. Concurrents de la semaine : hits = moment drole autour d'une personne (Vinny, CaseOh) ; rien de neuf.
+- IRL : coherence 4/4 Hasan (meme VOD) ; 1 debut sur une reaction sans son contexte ("Oh my god... Chad GPT"), 1 sur
+  la suite d'un sujet ("Maybe I was out clubbing", sujet commence 90 s avant). Pas de fix (cas isoles, a suivre).
+  Tests IRL en pause (mediane 6 vues).
+- Debit 23 VOD/24h, file 13, 27 jobs jetes file pleine ; le 12-16 renvois Gemini = 503 seulement, cles 3/4 encore
+  ouvertes a 23 h UTC (~156 requetes) ; PC peu charge (~250 min de travail, 1.5 min d'attente GPU sur 24 h) : palier 2
+  (VOD_WORKERS 4). Prochain controle : VOD/24h, heure de saturation des cles. Instagram : nouvelle erreur
+  "API access blocked" (OAuthException 5258005, 2x le 12-16) en plus des ProcessingFailedError (3x).
 
 ### 2026-12-16 (proprietaire) - PeakMoments fabrique en proportion de ses 4 publications/jour ; TikTok sans brouillons
 
@@ -593,24 +609,9 @@ ones, and moves them to the entries.
   12-02/03). Pas de recul aujourd'hui ; si saturation avant ~19 h UTC le 12-04 encore : VOD_WORKERS 3 -> 2.
   Google compte ~20/modele quand l'app en compte ~10 (ecart connu, non explique). App fermee a 22:53 UTC, non relancee.
 
-### 2026-12-03 - TwitchDownloaderCLI casse depuis le 12-02 14:42 (toutes les parties de live en echec), repli yt-dlp
+### earlier (2026-10-23 to 2026-12-03)
 
-- Gaming : coherence 4/4 acceptable (WoW ; une fin sur "On pyro?", cas isole). gaming_visible_event_v1 A 13/9 VOD
-  (perf 0.4, ret 59.2), B 13/10 (0.4, 61.6) : on attend 20/6. Production : emotion 6 pub/6 res/34 jetes, pas d'action.
-- IRL : coherence 4/4 acceptable (deballage, comptage). irl_on_camera_v1 A 17/6 (ret 39.7), B 13/5 (ret 92.9, vues 3) : on attend.
-- Debit 11 VOD/24h : depuis 12-02 14:42 TwitchDownloaderCLI 1.56.5 echoue sur toute VOD ("Invalid VOD", 315 erreurs,
-  24 VOD ; chat aussi) alors que yt-dlp les lit. Fix : une partie de live se lit par FFmpeg sur le flux HLS (yt-dlp,
-  2 h en 20 s) si le CLI echoue, test. Le chat reste casse : proposition de mise a jour du CLI. Guide hebdo le 12-05.
-
-### 2026-12-03 - TwitchDownloaderCLI updated to 1.56.6 (owner's OK)
-
-- 1.56.5 reported every VOD as "Invalid VOD" since 12-02 14:42 (chat lost too). 1.56.6 (official
-  release 12-02, sha256 checked) fixes exactly that ("VODs reported as invalid on Windows 11 #1687,
-  chat downloads cut short #1685"); tested on a real VOD: 10 min of audio and 320 chat messages.
-  Old exe kept in tools/TwitchDownloaderCLI-1.56.5-backup (to roll back: copy it back).
-  Check in the next report that chat downloads and "Echec du telechargement" are back to normal.
-
-### earlier (2026-10-23 to 2026-12-02)
+- 12-03 : TwitchDownloaderCLI 1.56.5 echouait sur toute VOD ("Invalid VOD") ; repli FFmpeg sur le flux HLS (yt-dlp), puis CLI mis a jour en 1.56.6 (OK du proprietaire ; ancien exe dans tools/TwitchDownloaderCLI-1.56.5-backup).
 
 - 11-21 (proprietaire) : l'app est parfois fermee expres (fenetre ou PC) ; une periode sans log n'est pas un bug, pas de watchdog ; compter le debit sur les heures ou l'app tournait.
 - 11-14 (proprietaire) : JAMAIS de streamer des listes du proprietaire (top_streamers_*.txt, favored_streamers.txt) dans blocked_streamers.txt (l'app le refuse) ; un probleme sur leurs Shorts est seulement note. Les 2 Shorts kaicenat "disparus" = traitement YouTube abandonne (PC eteint), suivi depuis par youtube._wait_for_processing.
