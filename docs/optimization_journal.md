@@ -31,6 +31,15 @@ Watch every run (owner via "Redif YTB", 2026-12-16):
   Caedrel blocked since; expires ~mid-January 2027). 3 strikes = channel deleted: report any new copyright
   removal at the top of the summary.
 - "[instagram] Non envoye" in monitor.log (LiveActions! Reels on @liveactionss, since 631fa1d): report it.
+- (2026-12-17) "API access blocked" (Instagram, 12-16 ~17:40) was a locked Meta developer account, new token
+  installed ~18:20: resolved, do not report it. Instagram ProcessingFailedError persists despite c1baf6f: count
+  them and report their share of Instagram sends.
+- Since 12-16: Facebook Page "LiveActions" (facebook.py) gets the gaming Shorts ("[facebook] Publie" expected);
+  TikTok gets gaming (no longer PeakMoments); "unaudited_client_can_only_post_to_private_accounts" is normal
+  until TikTok approves the app.
+- Per-VOD cap proposal withdrawn (2026-12-17), replaced by 3de396c (moments of one VOD compete for reserve
+  places, max 15 gaming / 6 IRL per VOD) and adcc9b4 (IRL reserve 12, rank 6): measure 3de396c's effect on
+  discarded renders before proposing anything else.
 - "[tiktok] Non envoye : publication publique pas encore autorisee" is normal until TikTok approves the app
   (public posts only, no drafts, 13725c5): not a failure.
 
@@ -435,12 +444,6 @@ Risky or doubtful actions are never done directly: the loop writes them here (wh
 numbers, risks, how to undo) and in its daily summary. The owner answers by writing OK or NON
 at the start of the line (or tells Claude); the next run applies the OK ones, drops the NON
 ones, and moves them to the entries.
-
-- (2026-12-16) Plafond de 8 Shorts rendus par VOD, sur les 2 chaines (au-dela, moments non rendus).
-  Pourquoi : sur 7 j, au-dela du 8e rendu d'une VOD, 33 rendus pour 6 publies (IRL 28/5, gaming 5/1) ; VOD Hasan
-  2959657806p1 : 21 rendus, 65 min de rendu, alors que l'IRL n'envoie que 4/jour ; VOD Bausffs du 12-11 : 18 rendus,
-  17 jetes. Gain : ~5 % de rendus en moins, un peu de quota Gemini (trim) et de disque. Risque : perdre un bon
-  moment d'une VOD tres riche (ils seraient remplaces par ceux d'autres VOD). Annuler : retirer la constante.
 
 ## Changes under evaluation
 
