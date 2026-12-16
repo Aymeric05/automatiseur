@@ -280,7 +280,7 @@ STREAMER_LISTS = {GAMING_CHANNEL: Path("top_streamers_gaming.txt"), IRL_CHANNEL:
 # The second channel (IRL / Just Chatting): its own authorization; YOUTUBE_IRL_CHANNEL_ID in .env.
 IRL_TOKEN_NAME = "youtube-token-irl.json"
 IRL_ANALYTICS_TOKEN_NAME = "youtube-analytics-token-irl.json"
-TIKTOK_TOKEN_NAME = "tiktok-token.json"  # the PeakMoments TikTok account (see tiktok.py)
+TIKTOK_TOKEN_NAME = "tiktok-token.json"  # the TikTok account that gets the LiveActions! Shorts (see tiktok.py)
 FAVORED_STREAMERS_FILE = Path("favored_streamers.txt")
 # No Short is ever made from these streamers (read again at each use: the app adds to it).
 BLOCKED_STREAMERS_FILE = Path("blocked_streamers.txt")
@@ -788,33 +788,36 @@ def main() -> int:
 
             tiktok_token = args.youtube_token.with_name(TIKTOK_TOKEN_NAME)
 
-            def send_to_tiktok(path: Path, metadata: Any) -> None:
-                """Each PeakMoments Short published on YouTube is published publicly on TikTok too, once
-                TikTok has audited the app (never as a draft, see tiktok.py)."""
-                hashtags = [line for line in metadata.description.splitlines() if line.startswith("#")][-1:]
-                caption = " ".join([metadata.title, *hashtags]).replace("#shorts ", "")
-                try:
-                    token = tiktok.access_token(os.environ["TIKTOK_CLIENT_KEY"], os.environ["TIKTOK_CLIENT_SECRET"], tiktok_token)
-                    tiktok.publish(path, token, caption)
-                    report(f"[tiktok] Publie : {metadata.title}")
-                except Exception as error:
-                    report(f"[tiktok] Non envoye : {error}", True)
+            def send_to_tiktok(path: Path, caption: str) -> None:
+                """Published publicly once TikTok has audited the app (never as a draft, see tiktok.py)."""
+                token = tiktok.access_token(os.environ["TIKTOK_CLIENT_KEY"], os.environ["TIKTOK_CLIENT_SECRET"], tiktok_token)
+                tiktok.publish(path, token, caption)
 
-            def send_to_instagram(path: Path, metadata: Any) -> None:
-                """Each LiveActions! Short published on YouTube is published as a Reel on @liveactionss."""
+            def send_to_instagram(path: Path, caption: str) -> None:
+                instagram.publish_reel(path, os.environ["INSTAGRAM_ACCESS_TOKEN"], os.environ["INSTAGRAM_USER_ID"], caption)
+
+            # Each LiveActions! Short published on YouTube goes to these accounts too (the owner's choice:
+            # gaming everywhere, PeakMoments on YouTube only).
+            elsewhere = {
+                name: send for name, send, ready in (
+                    ("instagram", send_to_instagram, bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN"))),
+                    ("tiktok", send_to_tiktok, bool(os.environ.get("TIKTOK_CLIENT_KEY")) and tiktok_token.exists()),
+                ) if ready
+            }
+
+            def send_elsewhere(path: Path, metadata: Any) -> None:
                 hashtags = [line for line in metadata.description.splitlines() if line.startswith("#")][-1:]
                 caption = " ".join([metadata.title, *hashtags]).replace("#shorts ", "")
-                try:
-                    instagram.publish_reel(path, os.environ["INSTAGRAM_ACCESS_TOKEN"],
-                                           os.environ["INSTAGRAM_USER_ID"], caption)
-                    report(f"[instagram] Publie : {metadata.title}")
-                except Exception as error:
-                    report(f"[instagram] Non envoye : {error}", True)
+                for name, send in elsewhere.items():
+                    try:
+                        send(path, caption)
+                        report(f"[{name}] Publie : {metadata.title}")
+                    except Exception as error:
+                        report(f"[{name}] Non envoye : {error}", True)
 
             uploaders.append(channel_uploader(
                 GAMING_CHANNEL, args.youtube_token, args.youtube_token.with_name(ANALYTICS_TOKEN_NAME),
-                expected_channel_id, True,
-                send_to_instagram if os.environ.get("INSTAGRAM_ACCESS_TOKEN") else None,
+                expected_channel_id, True, send_elsewhere if elsewhere else None,
             ))
             irl_channel_id = os.environ.get("YOUTUBE_IRL_CHANNEL_ID", "")
             irl_token = args.youtube_token.with_name(IRL_TOKEN_NAME)
@@ -834,7 +837,6 @@ def main() -> int:
             uploaders.append(channel_uploader(
                 IRL_CHANNEL, irl_token, args.youtube_token.with_name(IRL_ANALYTICS_TOKEN_NAME),
                 irl_channel_id, irl_publishing,
-                send_to_tiktok if os.environ.get("TIKTOK_CLIENT_KEY") and tiktok_token.exists() else None,
             ))
         automation = VODAutomationPipeline(
             processing_pipeline=VODProcessingPipeline(

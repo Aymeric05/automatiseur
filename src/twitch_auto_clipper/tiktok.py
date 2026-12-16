@@ -1,4 +1,4 @@
-"""The PeakMoments TikTok account: each Short published on YouTube is published there too.
+"""The TikTok account: each LiveActions! (gaming) Short published on YouTube is published there too.
 
 Content Posting API. Direct Post (scope video.publish) publishes the Short publicly, with its
 title, as soon as TikTok allows it: an app TikTok has not audited may only post privately, so
