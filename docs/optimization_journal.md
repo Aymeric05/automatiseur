@@ -449,7 +449,8 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
-| 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | pending |
+| 2026-12-18 | MAX_QUEUED_JOBS 30 -> 40 (palier 3 de remontee Gemini) | plus de VOD gardees en file (60 jetees file pleine le 12-17), cles 3/4 utilisees (7/6 requetes) | VOD rendues/24h, requetes par cle, heure de saturation (reculer si avant le soir), renvois quota | pending |
+| 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | **ok** (2026-12-18 : 27 VOD/24h, 0 renvoi) - garde |
 | 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | A/B irl_no_chat_v1 : moments reperes par le chat seul non rendus (b: skip_chat, nouveau reglage experiments.py) | perf meilleure (appris source=chat -0.6 depuis un mois) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
@@ -516,6 +517,17 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-18 - palier Gemini 3 : MAX_QUEUED_JOBS 30 -> 40
+
+- Gaming : coherence 4/4 acceptable (WoW raid, tilt) ; 1 Short de 58 s qui finit hors sujet ("Starfire crit"), isole.
+  gaming_no_text_screen_v1 A 5/3 VOD, B 6/4 : attente. Production : LoL 3 pub/4 res/21 jetes sur 7 j alors que
+  category=LoL est le meilleur point appris (+1.4) : a suivre. Instagram : 6 Reels, 1 ProcessingFailedError apres
+  le fix 720p30 (12-17 20:17, Valkyrae). Aucune suppression copyright. Facebook 10 publies.
+- IRL : coherence 2/4 debuts en plein sujet ("Wait, so I was right...", Hasan qui lit un veto en cours de lecture) ;
+  pas de fix (lecture deja dans le prompt, "Wait" ouvre aussi de bons hooks). Tests IRL en pause (mediane 6 vues).
+- Palier 2 mesure sur 24 h : 27 VOD/24h (23 avant), 0 renvoi Gemini, ~140 requetes (cle1 68, k2 59, k3 7, k4 6),
+  file 19, 60 jobs jetes file pleine : palier 3 (file 40). Prochain controle : heure de saturation, renvois quota.
 
 ### 2026-12-17 (proprietaire) - chaine IRL remplacee
 
@@ -595,37 +607,11 @@ ones, and moves them to the entries.
 - Debit 19 VOD/24h, file 15, 70 jobs jetes file pleine ; cles 3-4 encore ouvertes le soir (k4 a 4 requetes) apres le
   recul 40 -> 30 : on garde, mesure sur une journee entiere au prochain run. Prochain controle : 12-13.
 
-### 2026-12-11 - recul file Gemini 40 -> 30, "Also" en mot de liaison
+### earlier (2026-10-23 to 2026-12-11)
 
-- Gaming : coherence 4/4 acceptable (WoW, LoL, echecs), 2 a 29-30 s. Concurrents : patch notes en bas, son/evenement a
-  l'ecran en haut (confirme le guide). gaming_full_scene_v1 : B n=3/2 VOD, attente. Pas de nouveau test.
-- IRL : coherence 2/4 debuts en plein echange ("Also, ...", "Yeah, yeah ...") : "Also" ajoute. Pas de test (aucune
-  ligne forte). emotion publiee mais mal vue (-0.5).
-- Debit : app arretee 12-10 19:08 -> 12-11 11:03 ; vague de 503 ce matin. Cles (4 desormais) saturees de plus en plus
-  tot (12-10 a 12:43) : MAX_QUEUED_JOBS 40 -> 30. Prochain controle : heure de saturation ; verdict full_scene >= 12-19.
-
-### 2026-12-09 - 2 verdicts (irl_on_camera_v1 adopte), test gaming_full_scene_v1, guide hebdo
-
-- Gaming : coherence 4/4 acceptable (Golf It, R6 ; un debut "Sys of Tinder" en plein mot, cas isole). gaming_visible_event_v1
-  pas meilleur (ret 55.0 vs 54.3, perf egale), retire ; gaming_full_scene_v1 lance (55-90 s). Guide : + eviter les ecrans
-  de texte/annonces (patch notes 0.11-0.25x). Production : ~65 % jetes partout, rien a couper hors GTA V (proposition en attente).
-- IRL : coherence 4/4 acceptable (Drake, herpes, tenue). irl_on_camera_v1 gagne (ret 61.6 vs 49.3, perf -0.3 vs -0.4) :
-  regles B par defaut. Pas de nouveau test (rien d'assez fort). Production : source emotion la moins jetee (46 %).
-- Debit 33 VOD/24h, file 40, 189 jobs jetes file pleine ; cles fermees ~17-22 h UTC (soir), renvois surtout en 503 :
-  pas de palier. Usage Claude : credits supplementaires du mois deja a 100 % (9.54/5 EUR) mais non consommes ce run.
-  Prochain controle : verdict gaming_full_scene_v1 >= 2026-12-19.
-
-### 2026-12-04 - quota Gemini ferme a 16:43 UTC, debut sur "Well," corrige
-
-- Gaming : coherence 4/4 acceptable (R6 tournoi, WoW Booty Bay). gaming_visible_event_v1 A 16/11 VOD (perf 0.4, ret
-  57.9), B 20/15 (0.3, 59.9) : A < 20, on attend. Production : GTA V 4 pub/4 res/64 jetes -> proposition budget.
-- IRL : 3/4 Shorts d'une VOD discutables (debut "Well, ...", fin sur un nouveau sujet) : "Well" ajoute aux mots de
-  liaison du debut, test. irl_on_camera_v1 A 24/7 (ret 40.6), B 16/6 (48.8) : on attend.
-- Debit 7 VOD/24h : 407 lignes 503, toutes les cles fermees 15:33-16:43 UTC (rattrapage des parties en echec du
-  12-02/03). Pas de recul aujourd'hui ; si saturation avant ~19 h UTC le 12-04 encore : VOD_WORKERS 3 -> 2.
-  Google compte ~20/modele quand l'app en compte ~10 (ecart connu, non explique). App fermee a 22:53 UTC, non relancee.
-
-### earlier (2026-10-23 to 2026-12-03)
+- 12-04 a 12-11 : "Well" et "Also" ajoutes aux mots de liaison du debut ; irl_on_camera_v1 adopte (ret 61.6 vs 49.3),
+  gaming_visible_event_v1 retire (egal) ; MAX_QUEUED_JOBS 40 -> 30 le 12-11 (cles saturees de plus en plus tot) ;
+  12-04 : toutes les cles fermees 15:33-16:43 UTC (503 + rattrapage) ; Google compte ~20/modele quand l'app en compte ~10.
 
 - 12-03 : TwitchDownloaderCLI 1.56.5 echouait sur toute VOD ("Invalid VOD") ; repli FFmpeg sur le flux HLS (yt-dlp), puis CLI mis a jour en 1.56.6 (OK du proprietaire ; ancien exe dans tools/TwitchDownloaderCLI-1.56.5-backup).
 
