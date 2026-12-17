@@ -517,6 +517,12 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-17 (proprietaire) - chaine IRL remplacee
+
+- Les Shorts IRL partent desormais sur la nouvelle chaine Peak Live Moments (@peaklivemomentss,
+  UC6a8krAaLh2ZTb6jxCDWB2g). L'ancienne PeakMoments sera supprimee par le proprietaire. Les statistiques
+  IRL repartent de zero : ne pas les comparer aux chiffres de l'ancienne chaine.
+
 ### 2026-12-17 (proprietaire) - Instagram ProcessingFailedError resolu
 
 - Cause testee : Instagram refuse en envoi direct les Shorts 1080p60 de plus de ~45 s (44 s passe, 45,5 s
