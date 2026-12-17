@@ -517,6 +517,13 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-17 (proprietaire) - Instagram ProcessingFailedError resolu
+
+- Cause testee : Instagram refuse en envoi direct les Shorts 1080p60 de plus de ~45 s (44 s passe, 45,5 s
+  echoue, quel que soit le debit ; video_url depuis Facebook echoue aussi, code 2207076). La meme video en
+  720p30 passe, jusqu'a 85 s. Correctif : 2e essai en 720p30 (instagram.transcode). Les echecs [instagram]
+  doivent tomber a ~0 ; en compter encore = nouveau probleme.
+
 ### 2026-12-17 - palier Gemini 2 : VOD_WORKERS 3 -> 4
 
 - Gaming : coherence 4/4 correcte (GTA, chasse, coop ; fins sur le resultat). gaming_no_text_screen_v1 A 2/1 VOD,

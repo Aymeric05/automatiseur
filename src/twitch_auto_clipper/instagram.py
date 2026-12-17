@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
+import tempfile
 import time
 from typing import Any
 import urllib.error
@@ -37,6 +39,16 @@ def _request(url: str, token: str, data: bytes | None = None, headers: dict[str,
         raise InstagramError(f"HTTP {error.code}: {error.read()[:300].decode(errors='replace')}") from None
 
 
+def transcode(path: Path) -> bytes:
+    """The video in 720p, 30 frames per second, which Instagram accepts at any Reel length."""
+    with tempfile.TemporaryDirectory() as folder:
+        small = Path(folder) / "reel.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vf", "scale=720:1280", "-r", "30",
+                        "-c:v", "libx264", "-crf", "21", "-preset", "fast", "-c:a", "copy", str(small)],
+                       check=True, capture_output=True)
+        return small.read_bytes()
+
+
 def publish_reel(path: Path, token: str, user_id: str, caption: str,
                  sleep: Any = time.sleep, timeout: float = PROCESSING_TIMEOUT_SECONDS) -> str:
     """Publish the video as a Reel (also shown in the profile grid). Returns the media id."""
@@ -50,11 +62,11 @@ def publish_reel(path: Path, token: str, user_id: str, caption: str,
                      headers={"offset": "0", "file_size": str(len(video))})
             break
         except InstagramError:
-            # The upload sometimes fails with "ProcessingFailedError" (said non-retriable) although
-            # the same file goes through later: once more, in a fresh container.
+            # Instagram refuses 1080p60 videos longer than about 45 s with "ProcessingFailedError"
+            # (tested 2026-12-17: same video fine when cut to 44 s or in 720p30): once more, smaller.
             if attempt == 2:
                 raise
-            sleep(30)
+            video = transcode(path)
     waited = 0.0
     while True:
         status = _request(f"{GRAPH}/{container['id']}?fields=status_code,status", token)

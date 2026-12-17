@@ -24,12 +24,14 @@ def test_publish_reel_creates_uploads_waits_then_publishes(tmp_path, monkeypatch
     assert [c[1].rsplit("/", 1)[-1] for c in calls[2:]] == ["c1", "c1", "media_publish"]
 
 
-def test_a_failed_upload_is_tried_once_more_in_a_fresh_container(tmp_path, monkeypatch):
+def test_a_refused_upload_is_sent_again_in_720p_in_a_fresh_container(tmp_path, monkeypatch):
     video = tmp_path / "short.mp4"
     video.write_bytes(b"abc")
-    uploads = []
+    uploads, sent = [], []
 
     def fake_request(url, token, data=None, headers=None, method="GET"):
+        if data is not None and url.startswith("https://rupload/"):
+            sent.append(data)
         if "/me1/media?" in url:
             return {"id": f"c{len(uploads)}", "uri": f"https://rupload/c{len(uploads)}"}
         if url.startswith("https://rupload/"):
@@ -42,5 +44,7 @@ def test_a_failed_upload_is_tried_once_more_in_a_fresh_container(tmp_path, monke
         return {"id": "m1"}
 
     monkeypatch.setattr(instagram, "_request", fake_request)
+    monkeypatch.setattr(instagram, "transcode", lambda path: b"small")
     assert instagram.publish_reel(video, "tok", "me1", "t", sleep=lambda s: None) == "m1"
+    assert sent == [b"abc", b"small"]
     assert uploads == ["https://rupload/c0", "https://rupload/c1"]
