@@ -43,6 +43,10 @@ Watch every run (owner via "Redif YTB", 2026-12-16):
 - "[tiktok] Non envoye : publication publique pas encore autorisee" is normal until TikTok approves the app
   (public posts only, no drafts, 13725c5): not a failure.
 
+- (2026-12-19) Peak Live Moments must publish at most 4 Shorts per rolling 24 h (probe off for irl since the fix
+  "PeakMoments' 4 uploads a day is a cap, never probed beyond"; 8 were published on 12-18). Count them every run and
+  report any excess. Watch whether 4 a day brings IRL views back (3 Shorts > 1000, then ~200, then 0-22 on 12-18).
+
 ## Knowledge (accumulated, per channel)
 
 What the loop has learned and how strongly. Each line: the pattern, the evidence (number of
