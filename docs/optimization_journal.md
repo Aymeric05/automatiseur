@@ -518,6 +518,16 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-19 - aucun changement ; debit borne par le filtre de reserve, pas par Gemini
+
+- Gaming : coherence 4/4 acceptable (Sodapoppin WoW, chien Louis). gaming_no_text_screen_v1 A 7/5 VOD, B 14/10
+  (ret 86.0 vs 57.1, perf 0.2 vs 0.3) : attente (20 par variante). Concurrents : memes hauts/bas que le 12-13, rien de
+  neuf (miniatures non revues). Instagram 10 publies / 1 ProcessingFailedError (9 %) ; Facebook 11 ; 0 copyright.
+- IRL : coherence 4/4 correcte (scenes a plusieurs, fins sur la chute). Tests IRL en pause (mediane 6 vues).
+- Debit 11 VOD/24h : 207 VOD non telechargees par le filtre de reserve (reserves pleines, 14:35-21:25 sans VOD admise),
+  0 renvoi quota, ~100 requetes Gemini (k3/k4 ~5). Palier 3 (file 40) pas encore mesure sur un jour plein : pas de palier.
+  Prochain controle : debit sur 24 h pleines ; si le filtre reste la limite, monter Gemini n'apporte rien.
+
 ### 2026-12-18 - palier Gemini 3 : MAX_QUEUED_JOBS 30 -> 40
 
 - Gaming : coherence 4/4 acceptable (WoW raid, tilt) ; 1 Short de 58 s qui finit hors sujet ("Starfire crit"), isole.
@@ -599,16 +609,9 @@ ones, and moves them to the entries.
 - Debit 20 VOD/24h, file 22, 0 job jete file pleine, ~280 min de travail sur 3 workers (PC peu charge, VOD rares) ;
   Gemini loin de la cible : palier 1 (budget top 25 -> 30). Prochain controle : effet du palier 12-14/15.
 
-### 2026-12-12 - test irl_no_emotion_v1, aucun test gaming (changements du proprietaire du 12-11 en mesure)
+### earlier (2026-10-23 to 2026-12-12)
 
-- Gaming : coherence 4/4 acceptable (WoW, plaintes de raid). Pas de nouveau test : les reglages du 12-11 (25-45 s,
-  chat favorise, emotion non rendue) doivent d'abord se mesurer. Guide concurrents pas encore du (12-16).
-- IRL : coherence 2/4 debuts en plein sujet (une VOD, cause non verifiable). Test irl_no_emotion_v1 lance.
-- Debit 19 VOD/24h, file 15, 70 jobs jetes file pleine ; cles 3-4 encore ouvertes le soir (k4 a 4 requetes) apres le
-  recul 40 -> 30 : on garde, mesure sur une journee entiere au prochain run. Prochain controle : 12-13.
-
-### earlier (2026-10-23 to 2026-12-11)
-
+- 12-12 : test irl_no_emotion_v1 lance (emotion seule non rendue) ; aucun test gaming (reglages du 12-11 en mesure) ; 19 VOD/24h apres le recul file 40 -> 30.
 - 12-04 a 12-11 : "Well" et "Also" ajoutes aux mots de liaison du debut ; irl_on_camera_v1 adopte (ret 61.6 vs 49.3),
   gaming_visible_event_v1 retire (egal) ; MAX_QUEUED_JOBS 40 -> 30 le 12-11 (cles saturees de plus en plus tot) ;
   12-04 : toutes les cles fermees 15:33-16:43 UTC (503 + rattrapage) ; Google compte ~20/modele quand l'app en compte ~10.
