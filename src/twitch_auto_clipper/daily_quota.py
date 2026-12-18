@@ -131,6 +131,7 @@ class RollingQuota:
     API quota day had reset. Uses are persisted across restarts. Beyond
     ``limit`` (the uploads known to pass), one more is tried every
     ``PROBE_INTERVAL`` until YouTube refuses: its real limit decides.
+    ``probe=False``: ``limit`` is a cap chosen by the owner, never exceeded.
     """
 
     WINDOW = timedelta(hours=24)
@@ -142,11 +143,13 @@ class RollingQuota:
         path: Path,
         limit: int,
         clock: Callable[[], datetime] | None = None,
+        probe: bool = True,
     ) -> None:
         if limit < 1:
             raise ValueError("limit must be positive")
         self.path = path
         self.limit = limit
+        self.probe = probe
         self._clock = clock or (lambda: datetime.now(timezone.utc))
 
     def remaining(self) -> int:
@@ -155,7 +158,7 @@ class RollingQuota:
             return 0
         if len(uses) < self.limit:
             return self.limit - len(uses)
-        return 1 if self._clock() - max(uses) >= self.PROBE_INTERVAL else 0
+        return 1 if self.probe and self._clock() - max(uses) >= self.PROBE_INTERVAL else 0
 
     def available(self) -> bool:
         return self.remaining() > 0

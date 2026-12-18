@@ -707,6 +707,17 @@ class RollingQuotaTests(unittest.TestCase):
             now[0] += timedelta(hours=1)
             self.assertEqual(quota.remaining(), 1)
 
+    def test_a_cap_chosen_by_the_owner_is_never_probed_beyond(self):
+        from twitch_auto_clipper.daily_quota import RollingQuota
+
+        with tempfile.TemporaryDirectory() as directory:
+            now = [datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)]
+            quota = RollingQuota(Path(directory) / "irl_uploads.json", 4, clock=lambda: now[0], probe=False)
+            for _ in range(4):
+                quota.record_use()
+            now[0] += timedelta(hours=5)
+            self.assertEqual(quota.remaining(), 0)
+
 
 class DailyQuotaTests(unittest.TestCase):
     def test_quota_day_follows_midnight_pacific_time_and_is_persisted(self):

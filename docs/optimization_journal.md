@@ -518,6 +518,13 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-19 (proprietaire) - limite IRL de 4 par jour respectee
+
+- Bug : la limite de 4 Shorts IRL par 24 h etait depassee (8 le 18/12) car la sonde "un essai de plus par
+  heure au-dela de la limite" (faite pour decouvrir la vraie limite YouTube de LiveActions!) s'appliquait
+  aussi a la limite choisie par le proprietaire. Corrige : pas de sonde sur la chaine IRL (RollingQuota
+  probe=False). A verifier : 4 publications IRL maximum par 24 h glissantes.
+
 ### 2026-12-19 - aucun changement ; debit borne par le filtre de reserve, pas par Gemini
 
 - Gaming : coherence 4/4 acceptable (Sodapoppin WoW, chien Louis). gaming_no_text_screen_v1 A 7/5 VOD, B 14/10

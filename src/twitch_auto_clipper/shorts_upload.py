@@ -136,7 +136,10 @@ class VODShortsUploader:
         # Uploads allowed in any 24 hours (YouTube's limit is a rolling window, per channel).
         # None: no local limit and no spreading (YouTube's refusals are still honoured).
         self.quota = (
-            RollingQuota(output_dir / f"{prefix}youtube_uploads.json", daily_upload_limit, clock=self._clock)
+            RollingQuota(output_dir / f"{prefix}youtube_uploads.json", daily_upload_limit, clock=self._clock,
+                         # PeakMoments' 4 a day is the owner's choice (2026-12-16), not YouTube's limit:
+                         # never probed beyond (it published 8 in 24 h on 2026-12-18).
+                         probe=channel == "gaming")
             if daily_upload_limit is not None
             else None
         )
