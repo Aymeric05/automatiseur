@@ -523,7 +523,9 @@ ones, and moves them to the entries.
 - Gaming : coherence 4/4 acceptable (Sodapoppin WoW, chien Louis). gaming_no_text_screen_v1 A 7/5 VOD, B 14/10
   (ret 86.0 vs 57.1, perf 0.2 vs 0.3) : attente (20 par variante). Concurrents : memes hauts/bas que le 12-13, rien de
   neuf (miniatures non revues). Instagram 10 publies / 1 ProcessingFailedError (9 %) ; Facebook 11 ; 0 copyright.
-- IRL : coherence 4/4 correcte (scenes a plusieurs, fins sur la chute). Tests IRL en pause (mediane 6 vues).
+- IRL : coherence 4/4 correcte (scenes a plusieurs, fins sur la chute). Rapport corrige (demande "Redif YTB") : la
+  mediane IRL qui decide la pause des tests ne compte que la nouvelle chaine Peak Live Moments (depuis 12-17 14:15 UTC) :
+  8 Shorts mesures, mediane 3.5 vues (3 premiers 1071-1311, les 5 suivants 0-5) : tests IRL toujours en pause.
 - Debit 11 VOD/24h : 207 VOD non telechargees par le filtre de reserve (reserves pleines, 14:35-21:25 sans VOD admise),
   0 renvoi quota, ~100 requetes Gemini (k3/k4 ~5). Palier 3 (file 40) pas encore mesure sur un jour plein : pas de palier.
   Prochain controle : debit sur 24 h pleines ; si le filtre reste la limite, monter Gemini n'apporte rien.

@@ -22,6 +22,7 @@ from twitch_auto_clipper.performance import PerformanceModel, external_points, f
 
 OUTPUT = Path("data/output")
 NOW = datetime.now(timezone.utc)
+IRL_NEW_CHANNEL_SINCE = "2026-12-17T14:15:00+00:00"  # first Short on Peak Live Moments (15:15 Paris)
 # Change dates (from the journal) compared before/after: "label": (date, feature filter or None).
 CHANGES = {
     "bounds by Gemini + no 30 s test": "2026-10-23T01:00:00+00:00",
@@ -54,6 +55,11 @@ for channel in ("gaming", "irl"):
     measured = [e for e in entries if e["video_id"] in scores]
     print("median views", median([e.get("views_3d", e.get("views_1d", e.get("views", 0))) for e in measured]),
           "| median retention", median([e["retention_pct"] for e in measured if isinstance(e.get("retention_pct"), (int, float)) and e["retention_pct"] > 0]))
+    if channel == "irl":  # IRL moved to Peak Live Moments: its numbers alone decide the IRL tests' pause
+        new = [e for e in entries if e.get("uploaded_at", "") >= IRL_NEW_CHANNEL_SINCE]
+        views = [e.get("views_3d") or e.get("views_1d") or e["views"] for e in new if e.get("views") is not None]
+        print(f"new channel (since {IRL_NEW_CHANNEL_SINCE[:16]}): {len(new)} published, {len(views)} with views,"
+              f" median views {median(views)} (decides the IRL tests' pause)")
     effects = sorted(((value * 4, name, val) for (name, val), value in model.learned.items()), reverse=True)
     if effects:
         print("learned points (best, worst):", ", ".join(f"{n}={v} {p:+.1f}" for p, n, v in effects[:4]),
