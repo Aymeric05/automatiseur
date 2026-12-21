@@ -524,6 +524,13 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-21 (proprietaire) - Instagram : envoi en 720p30 d'emblee
+
+- Test sur 10 Shorts de la reserve : Instagram abandonne un envoi qu'il n'a pas traite en ~33 s
+  (ProcessingFailedError), quelle que soit la duree. Originaux 1080p60 : 7 echecs sur 10 ; copies 720p30 :
+  1 sur 10, qui passe au 2e essai. Desormais : 720p30, 2e essai 720p30 dans un nouveau conteneur, 3e en
+  540p30. Les echecs [instagram] doivent tomber pres de 0.
+
 ### 2026-12-21 - tests IRL relances sur Peak Live Moments
 
 - Gaming : coherence 3/4 correcte, 1 fin en pleine phrase ("Oh, I didn't know you could do", isolee : pas de fix).

@@ -18,25 +18,25 @@ def test_publish_reel_creates_uploads_waits_then_publishes(tmp_path, monkeypatch
         return {"success": True}
 
     monkeypatch.setattr(instagram, "_request", fake_request)
+    monkeypatch.setattr(instagram, "transcode", lambda path, height=1280: b"abc")
     assert instagram.publish_reel(video, "tok", "me1", "Kai Cenat loses it #gaming", sleep=lambda s: None) == "m1"
     assert calls[1] == ("POST", "https://rupload.facebook.com/ig-api-upload/c1", b"abc",
                         {"offset": "0", "file_size": "3"})
     assert [c[1].rsplit("/", 1)[-1] for c in calls[2:]] == ["c1", "c1", "media_publish"]
 
 
-def test_a_refused_upload_is_sent_again_in_720p_in_a_fresh_container(tmp_path, monkeypatch):
+def test_refused_uploads_are_tried_again_then_in_540p_in_fresh_containers(tmp_path, monkeypatch):
     video = tmp_path / "short.mp4"
-    video.write_bytes(b"abc")
+    video.write_bytes(b"original")
     uploads, sent = [], []
 
     def fake_request(url, token, data=None, headers=None, method="GET"):
-        if data is not None and url.startswith("https://rupload/"):
-            sent.append(data)
         if "/me1/media?" in url:
             return {"id": f"c{len(uploads)}", "uri": f"https://rupload/c{len(uploads)}"}
         if url.startswith("https://rupload/"):
             uploads.append(url)
-            if len(uploads) == 1:
+            sent.append(data)
+            if len(uploads) < 3:
                 raise instagram.InstagramError("HTTP 400: ProcessingFailedError")
             return {"success": True}
         if "fields=status_code" in url:
@@ -44,7 +44,7 @@ def test_a_refused_upload_is_sent_again_in_720p_in_a_fresh_container(tmp_path, m
         return {"id": "m1"}
 
     monkeypatch.setattr(instagram, "_request", fake_request)
-    monkeypatch.setattr(instagram, "transcode", lambda path: b"small")
+    monkeypatch.setattr(instagram, "transcode", lambda path, height=1280: f"{height}p".encode())
     assert instagram.publish_reel(video, "tok", "me1", "t", sleep=lambda s: None) == "m1"
-    assert sent == [b"abc", b"small"]
-    assert uploads == ["https://rupload/c0", "https://rupload/c1"]
+    assert sent == [b"1280p", b"1280p", b"960p"]
+    assert uploads == ["https://rupload/c0", "https://rupload/c1", "https://rupload/c2"]
