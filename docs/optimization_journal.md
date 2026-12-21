@@ -261,6 +261,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- 2026-12-21 : Peak Live Moments (depuis 12-17) distribuee normalement : 20 Shorts, vues a 3 j mediane ~1140 (6 mesures),
+  1000-2900 vues pour la plupart, 3 a 1-5 vues. 13/20 HasanAbi. Tests IRL relances en v2 (emotion seule, chat seul).
 - 2026-12-15 : 3 des 4 derniers Shorts = HasanAbi qui lit/commente l'actu (veto climat, tweet G20, titre "compares to
   Jesus") malgre les regles par defaut "pas de lecture/politique". Concurrents 12-15 : hauts 13-47 s, scene a plusieurs
   (Kai Cenat Thanksgiving 6.5 M, Joe vs Ronaldo 1.9 M) ; bas 75-131 s, Hasan politique/statement (2-5 k). A suivre :
@@ -456,9 +458,9 @@ ones, and moves them to the entries.
 | 2026-12-18 | MAX_QUEUED_JOBS 30 -> 40 (palier 3 de remontee Gemini) | plus de VOD gardees en file (60 jetees file pleine le 12-17), cles 3/4 utilisees (7/6 requetes) | VOD rendues/24h, requetes par cle, heure de saturation (reculer si avant le soir), renvois quota | pending |
 | 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | **ok** (2026-12-18 : 27 VOD/24h, 0 renvoi) - garde |
 | 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | pending |
-| 2026-12-13 | A/B irl_no_chat_v1 : moments reperes par le chat seul non rendus (b: skip_chat, nouveau reglage experiments.py) | perf meilleure (appris source=chat -0.6 depuis un mois) | retention_pct, perf of B vs A | pending |
+| 2026-12-21 | A/B irl_no_chat_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par le chat seul non rendus (b: skip_chat) | perf meilleure (appris source=chat -0.5) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
-| 2026-12-12 | A/B irl_no_emotion_v1 : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion, nouveau reglage experiments.py) | perf/retention meilleures (appris source=emotion -0.5, crying -0.6) | retention_pct, perf of B vs A | pending |
+| 2026-12-21 | A/B irl_no_emotion_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion) | perf/retention meilleures (appris emotion=crying -0.6) | retention_pct, perf of B vs A | pending |
 | 2026-12-11 | LiveActions! after the owner's analysis request (own published Shorts 11-02/12-03, GTA left out, views at 3 days): ideal 25-45 s instead of 45-90 (25-30 s median 3354 and 81% retention, 60 s+ median 641 and 41%), the 25 s floor removed and gaming_full_scene_v1 (55-90 s) stopped; chat-spotted moments +10 in the reserve ranking (4 of the 5 biggest hits); voice-emotion moments no longer rendered (median 628, no hit); hooks always statements (question hooks: 8, no hit). Do not lengthen game Shorts again on competitors' numbers: they are single-streamer channels with loyal audiences | more LiveActions! hits (views_3d mean, Shorts over 3000) | views_3d median and mean, retention, length of published Shorts, chat share | pending |
 | 2026-12-11 | MAX_QUEUED_JOBS 40 -> 30 (recul) : cles Gemini toutes saturees de plus en plus tot (12-08 23:23, 12-09 20:34, 12-10 12:43 heure locale), VOD renvoyees au lendemain | quota reparti sur la journee, file en attente Gemini qui ne grossit plus | heure de saturation, VOD rendues/24h, renvois quota | pending |
 | 2026-12-11 | Fix (trimming.LINKING_WORDS + "Also") : un debut sur "Also, ..." remonte d'une phrase | moins de debuts en plein sujet (irl 12-11) | coherence du rapport | pending |
@@ -521,6 +523,16 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-21 - tests IRL relances sur Peak Live Moments
+
+- Gaming : coherence 3/4 correcte, 1 fin en pleine phrase ("Oh, I didn't know you could do", isolee : pas de fix).
+  gaming_no_text_screen_v1 A 17/12 VOD, B 28/20 (perf 0.2 vs 0.1, ret 59.2 vs 51.2) : attente (A < 20). Instagram 8 publies /
+  3 ProcessingFailedError (27 %) ; Facebook 11 ; 0 copyright. Guide concurrents a refaire le 12-23.
+- IRL : coherence 4/4 correcte. Peak Live Moments : 20 publies, vues a 3 j mediane ~1140 (> 100, seuil du 12-15) : tests
+  relances en v2 (irl_no_emotion_v2, irl_no_chat_v2, donnees v1 ecartees). 4 publies/24 h (limite respectee) ; 13/20 HasanAbi.
+- Debit 7 VOD/24h : app arretee 12-20 23:24 -> 12-21 14:17 (PC en veille, pas de Traceback) et 503 Google (26 renvois,
+  surcharge, pas quota). Aucun palier Gemini (jour non mesurable). Prochain controle : debit sur 24 h pleines.
 
 ### 2026-12-19 (proprietaire) - limite IRL de 4 par jour respectee
 
@@ -604,26 +616,10 @@ ones, and moves them to the entries.
 - Debit 5 VOD/24h : app arretee 12-14 ~01-16 h, 18-00 h, 12-15 02-14 h (volontaire) ; renvois Gemini = 503/504, pas
   de quota. Palier TOP_STREAMER 30 pas encore mesurable sur une journee : pas de palier. Prochain controle : 12-16.
 
-### 2026-12-15 (proprietaire) - PeakMoments bridee depuis le 11-02, tests IRL en pause, GTA V budget / 2
+### earlier (2026-10-23 to 2026-12-15)
 
-- Analyse : mediane IRL a 3 j 1020 vues avant le 11-02, 4 apres (354 Shorts) ; duree, streamers, type inchanges.
-  Le 11-02 : 2 Shorts Emiru retires par YouTube, 1 bloque dans 2 pays (musique). Cause non prouvee (pas de strike vu).
-- IRL : 4 uploads/jour (IRL_DAILY_UPLOADS, cli.py) au lieu de 10. HasanAbi NE PAS limiter (proprietaire : pas de preuve).
-- irl_no_emotion_v1 et irl_no_chat_v1 en pause ("paused" dans experiments.json) : a 2-7 vues, tout A/B IRL est du bruit.
-  Ne pas relancer de test IRL tant que la mediane IRL n'est pas remontee (> 100 vues a 3 j).
-- Gaming : VOD GTA V a la moitie du budget de clips (GTA_V_NAMES, vod_acquisition.py), proposition du 12-04 acceptee.
-
-### 2026-12-13 - test irl_no_chat_v1, palier Gemini TOP_STREAMER_CLIP_BUDGET 25 -> 30
-
-- Gaming : coherence 4/4 acceptable (quiz, 1v1 LoL, raids WoW). Miniatures : confirme facecam + son/evenement en haut,
-  patch notes en bas. Pas de test (reglages du 12-11 en mesure). Guide hebdo du 12-16.
-- IRL : coherence 3/4 (un debut "Yeah, this is a live stream...", 2e "Yeah" en 3 j, a surveiller). irl_no_emotion_v1
-  A/B 0 mesure. Nouveau test irl_no_chat_v1 (chat seul non rendu).
-- Debit 20 VOD/24h, file 22, 0 job jete file pleine, ~280 min de travail sur 3 workers (PC peu charge, VOD rares) ;
-  Gemini loin de la cible : palier 1 (budget top 25 -> 30). Prochain controle : effet du palier 12-14/15.
-
-### earlier (2026-10-23 to 2026-12-12)
-
+- 12-15 (proprietaire) : IRL bridee depuis le 11-02 (mediane 4 vues) : 4 uploads/jour (IRL_DAILY_UPLOADS), HasanAbi NE PAS limiter, tests IRL en pause jusqu'a une mediane > 100 vues a 3 j ; VOD GTA V a la moitie du budget (GTA_V_NAMES).
+- 12-13 : irl_no_chat_v1 lance ; palier Gemini 1 (TOP_STREAMER_CLIP_BUDGET 25 -> 30) ; 20 VOD/24h.
 - 12-12 : test irl_no_emotion_v1 lance (emotion seule non rendue) ; aucun test gaming (reglages du 12-11 en mesure) ; 19 VOD/24h apres le recul file 40 -> 30.
 - 12-04 a 12-11 : "Well" et "Also" ajoutes aux mots de liaison du debut ; irl_on_camera_v1 adopte (ret 61.6 vs 49.3),
   gaming_visible_event_v1 retire (egal) ; MAX_QUEUED_JOBS 40 -> 30 le 12-11 (cles saturees de plus en plus tot) ;

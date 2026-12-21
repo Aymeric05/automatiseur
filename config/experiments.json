@@ -1,24 +1,22 @@
 {
   "experiments": [
     {
-      "id": "irl_no_emotion_v1",
+      "id": "irl_no_emotion_v2",
       "channel": "irl",
-      "started": "2026-12-12",
-      "description": "Moments reperes par l'emotion vocale seule non rendus sur PeakMoments (poids appris source=emotion -0.5, emotion=crying -0.6 ; 49 % des emotion publies mais vus mal ; meme constat du proprietaire sur LiveActions! le 12-11).",
+      "started": "2026-12-21",
+      "description": "Moments reperes par l'emotion vocale seule non rendus sur PeakMoments (poids appris source=emotion -0.5, emotion=crying -0.6 ; 49 % des emotion publies mais vus mal ; meme constat du proprietaire sur LiveActions! le 12-11). Relance v2 le 2026-12-21 sur Peak Live Moments (mediane a 3 j ~1140 vues, > 100) ; donnees v1 de l'ancienne chaine ecartees.",
       "b": {
         "skip_emotion": true
-      },
-      "paused": "2026-12-15: PeakMoments distribution cut since 2026-11-02 (median 4 views), results are noise"
+      }
     },
     {
-      "id": "irl_no_chat_v1",
+      "id": "irl_no_chat_v2",
       "channel": "irl",
-      "started": "2026-12-13",
-      "description": "Moments reperes par le chat seul non rendus sur PeakMoments (poids appris source=chat -0.6 a -0.8 depuis le 11-13, un mois ; 7 j : 10 pub/3 res/9 jetes).",
+      "started": "2026-12-21",
+      "description": "Moments reperes par le chat seul non rendus sur PeakMoments (poids appris source=chat -0.6 a -0.8 depuis le 11-13, un mois ; 7 j : 10 pub/3 res/9 jetes). Relance v2 le 2026-12-21 sur Peak Live Moments (mediane a 3 j ~1140 vues, > 100) ; donnees v1 de l'ancienne chaine ecartees.",
       "b": {
         "skip_chat": true
-      },
-      "paused": "2026-12-15: PeakMoments distribution cut since 2026-11-02 (median 4 views), results are noise"
+      }
     },
     {
       "id": "gaming_no_text_screen_v1",
