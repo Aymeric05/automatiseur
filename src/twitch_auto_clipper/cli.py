@@ -810,10 +810,16 @@ def main() -> int:
                 ) if ready
             }
 
+            # The most used tags of each app (Instagram keeps at most 5 per Reel since 12-2025).
+            hashtags = {
+                "instagram": "#reels #gaming #twitch #viral #fyp",
+                "facebook": "#reels #gaming #twitch #viral #fyp",
+                "tiktok": "#fyp #foryou #gaming #twitch #viral",
+            }
+
             def send_elsewhere(path: Path, metadata: Any) -> None:
-                hashtags = [line for line in metadata.description.splitlines() if line.startswith("#")][-1:]
-                caption = " ".join([metadata.title, *hashtags]).replace("#shorts ", "")
                 for name, send in elsewhere.items():
+                    caption = f"{metadata.title} {hashtags[name]}"
                     try:
                         send(path, caption)
                         report(f"[{name}] Publie : {metadata.title}")

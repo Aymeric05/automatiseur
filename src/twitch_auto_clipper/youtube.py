@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import date
+import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -324,6 +327,28 @@ def _wait_for_processing(service: Any, video_id: str, sleep: Any = time.sleep) -
         sleep(PROCESSING_CHECK_SECONDS)
 
 
+@contextmanager
+def _upscaled(video_path: Path):
+    """The Short in 1440x2560 for YouTube, or the file itself if FFmpeg fails.
+
+    YouTube encodes 1440p uploads with its better codecs (VP9/AV1) and a higher bitrate, also for
+    viewers watching in 1080p or less: the same Short looks clearly sharper than a 1080p upload.
+    The local 1080p file stays for Instagram, Facebook and TikTok.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        upscaled = Path(folder) / video_path.name
+        try:
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-i", str(video_path), "-vf", "scale=1440:2560:flags=lanczos",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-maxrate", "30M", "-bufsize", "60M",
+                 "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(upscaled)],
+                check=True, capture_output=True, timeout=1800,
+            )
+        except (OSError, subprocess.SubprocessError):
+            upscaled = video_path
+        yield upscaled
+
+
 def upload_video(
     video_path: Path,
     title: str,
@@ -364,15 +389,16 @@ def upload_video(
             },
         }
         # Small chunks, each retried: a Wi-Fi drop resends a few MB, not the whole Short.
-        media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True, chunksize=UPLOAD_CHUNK_BYTES)
-        request = service.videos().insert(
-            part="snippet,status",
-            body=body,
-            media_body=media,
-        )
-        response = None
-        while response is None:
-            _, response = request.next_chunk(num_retries=UPLOAD_RETRIES)
+        with _upscaled(video_path) as sent:
+            media = MediaFileUpload(str(sent), mimetype="video/mp4", resumable=True, chunksize=UPLOAD_CHUNK_BYTES)
+            request = service.videos().insert(
+                part="snippet,status",
+                body=body,
+                media_body=media,
+            )
+            response = None
+            while response is None:
+                _, response = request.next_chunk(num_retries=UPLOAD_RETRIES)
         video_id = response.get("id") if isinstance(response, dict) else None
         if not video_id:
             raise YouTubeUploadError("La reponse YouTube ne contient pas d'identifiant.")

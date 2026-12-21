@@ -524,6 +524,17 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-21 (proprietaire) - qualite d'abord : YouTube en 1440p, Instagram en original
+
+- Le proprietaire trouve les Shorts flous sur YouTube et prefere un Reel non publie a un Reel degrade.
+- YouTube : chaque Short est envoye en 1440x2560 (copie agrandie, CRF 16) : YouTube encode alors en VP9/AV1
+  avec plus de debit, plus net meme vu en 1080p. Le fichier local reste en 1080p pour les autres apps.
+- Instagram : retour au fichier original seul (1080p60), 2 essais ; plus de 720p/540p. ~70 % d'echecs
+  ProcessingFailedError attendus (limite ~33 s d'Instagram) : accepte par le proprietaire, ne pas le signaler
+  comme un probleme.
+- Hashtags par app (les plus utilises) : Instagram et Facebook "#reels #gaming #twitch #viral #fyp", TikTok
+  "#fyp #foryou #gaming #twitch #viral".
+
 ### 2026-12-21 (proprietaire) - Instagram : envoi en 720p30 d'emblee
 
 - Test sur 10 Shorts de la reserve : Instagram abandonne un envoi qu'il n'a pas traite en ~33 s
