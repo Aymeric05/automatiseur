@@ -19,13 +19,18 @@
       }
     },
     {
-      "id": "gaming_no_text_screen_v1",
+      "id": "gaming_short_no_intro_v1",
       "channel": "gaming",
-      "started": "2026-12-15",
-      "description": "Pas de moment ou le streamer lit ou commente un texte a l'ecran (patch notes, annonce, post, chat) sur LiveActions! : concurrents 4 releves (11-28 a 12-15, 6 chaines) ecrans de texte/patch notes 0.11-0.54x leur mediane ; meme regle gagnante sur PeakMoments (irl_on_camera_v1).",
+      "started": "2026-12-22",
+      "description": "Sans cold open et 15-30 s sur LiveActions! (OK du proprietaire, 2026-12-22). Base : 415 Shorts du 11-05 au 12-19, sans cold open 24 % > 2000 vues contre 9 % ; hors GTA, < 30 s sans intro 38 % contre 7 % pour >= 30 s avec intro.",
       "b": {
-        "selection_rules": [
-          "Evite les moments ou le streamer lit ou commente un texte a l'ecran (patch notes, annonce d'equilibrage, post, article, message du chat) : rien ne se passe dans le jeu. Prefere une action ou un evenement visible en jeu et la reaction du streamer."
+        "cold_open": false,
+        "ideal_seconds": [
+          15,
+          30
+        ],
+        "trim_rules": [
+          "Short tres court : garde seulement le declencheur, l'action et sa chute. Coupe tout ce qui n'est pas indispensable pour comprendre, et finis juste apres la chute."
         ]
       }
     }

@@ -39,3 +39,20 @@ class ExperimentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_length_range_replaces_the_default_and_rules_add_up(tmp_path):
+    import json
+
+    from twitch_auto_clipper import experiments
+
+    config = tmp_path / "experiments.json"
+    config.write_text(json.dumps({"experiments": [{
+        "id": "short", "channel": "gaming",
+        "b": {"cold_open": False, "ideal_seconds": [15, 30], "trim_rules": ["court"]},
+    }]}), encoding="utf-8")
+    vod = next(str(n) for n in range(100) if experiments.variant("short", str(n)) == "B")
+    _, settings = experiments.for_vod(vod, "gaming", config)
+    assert settings["ideal_seconds"] == [15, 30]
+    assert settings["cold_open"] is False
+    assert settings["trim_rules"] == [*experiments.DEFAULTS["gaming"]["trim_rules"], "court"]

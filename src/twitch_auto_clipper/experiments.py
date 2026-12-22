@@ -72,7 +72,8 @@ def for_vod(vod_id: str, channel: str, path: Path = CONFIG) -> tuple[dict[str, s
         variants[test["id"]] = variant(test["id"], vod_id)
         if variants[test["id"]] == "B":
             for key, value in (test.get("b") or {}).items():
-                if isinstance(value, list) and isinstance(settings.get(key), list):
+                # Rules add up; a length range replaces the default one.
+                if key.endswith("_rules") and isinstance(value, list) and isinstance(settings.get(key), list):
                     settings[key] = settings[key] + value
                 else:
                     settings[key] = value

@@ -457,7 +457,8 @@ ones, and moves them to the entries.
 |---|---|---|---|---|
 | 2026-12-18 | MAX_QUEUED_JOBS 30 -> 40 (palier 3 de remontee Gemini) | plus de VOD gardees en file (60 jetees file pleine le 12-17), cles 3/4 utilisees (7/6 requetes) | VOD rendues/24h, requetes par cle, heure de saturation (reculer si avant le soir), renvois quota | pending |
 | 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | **ok** (2026-12-18 : 27 VOD/24h, 0 renvoi) - garde |
-| 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | pending |
+| 2026-12-22 | A/B gaming_short_no_intro_v1 : sans cold open et 15-30 s (cold_open false, ideal_seconds, trim_rules) | plus de Shorts > 2000 vues (24 % sans cold open contre 9 %) | part > 2000 vues et views_3d of B vs A (PAS la retention : un Short plus court est mecaniquement plus regarde) | pending |
+| 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | **not better** (2026-12-22, A 26 / B 31 : vues 974 vs 1044, retention 49 vs 56), removed |
 | 2026-12-21 | A/B irl_no_chat_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par le chat seul non rendus (b: skip_chat) | perf meilleure (appris source=chat -0.5) | retention_pct, perf of B vs A | pending |
 | 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
 | 2026-12-21 | A/B irl_no_emotion_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion) | perf/retention meilleures (appris emotion=crying -0.6) | retention_pct, perf of B vs A | pending |
@@ -523,6 +524,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-22 (proprietaire) - test gaming_short_no_intro_v1 lance
+
+- OK du proprietaire pour les Shorts courts sans cold open sur LiveActions! ; il refuse le format "Top 5", la
+  specialisation (echecs) et la baisse de xQc / LIRIK : ne plus les proposer.
+- Verdict a partir de 40 Shorts mesures a 3 jours par variante, sur la part > 2000 vues et views_3d. Les deux
+  changements sont testes ensemble : le resultat ne dira pas lequel compte le plus.
+- Corrige : experiments.for_vod ajoutait ideal_seconds a la plage par defaut (4 valeurs, plantage du trim) ; seules
+  les listes *_rules s'ajoutent.
 
 ### 2026-12-22 (proprietaire) - etude approfondie de la concurrence (rien de change, propositions au proprietaire)
 
