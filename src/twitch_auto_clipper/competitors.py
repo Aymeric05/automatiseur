@@ -35,7 +35,7 @@ MAX_AGE = timedelta(days=60)
 MAX_SHORT_SECONDS = 180
 # Channels whose titles name a streamer by chance, not clip channels: "Buddha at the Gas Pump"
 # (spiritual talks) matched the login "buddha" and was 1 of the 9 gaming channels (2026-11-20).
-NOT_CLIP_CHANNELS = {"UCnlVpm_PkNiFlTWFb0sEUDg"}
+NOT_CLIP_CHANNELS = {"UCnlVpm_PkNiFlTWFb0sEUDg", "UCDxhyRS1wRQ5lAzlmG6G7qQ"}  # the second: a hairdresser
 
 
 def _squash(text: str) -> str:

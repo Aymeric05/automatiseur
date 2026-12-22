@@ -54,6 +54,9 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents (2026-12-23, 56 Shorts depuis le 12-12, 7 chaines apres retrait d'une coiffeuse prise pour "buddha") : hauts = evenement
+  ou echange drole (Soda otage de raid 2.4x, Vinny 4-6x), bas = annonces WoW (0.20-0.26x) et Wordle CaseOh (0.26-0.34x). Duree 62 vs 59 s.
+  Production 7 j : chat 83 pub/11 res/40 jetes (30 % jetes) vs transcript 16/14/32 (52 %) ; VALORANT 16/0/5, Act Normal 1/5/10.
 - Test gaming_no_text_screen_v1 lance (2026-12-15) : pas de moment ou le streamer lit/commente un texte a l'ecran
   (patch notes, annonce, post, chat). Base : 4 releves concurrents (11-28, 12-03/10, 12-13, 12-15 ; 6 chaines) ecrans
   de texte 0.11-0.54x (Hunters Are SAD 18 k, Rogues BUFFED 36 k vs CaseOh sons/Wordle 2-3.6 M) ; regle voisine gagnante
@@ -261,6 +264,9 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- Concurrents (2026-12-23, 73 Shorts depuis le 12-12, 5 chaines) : hauts = echange avec une personne a l'image (Kai Cenat et acteurs
+  2-9x, 15-24 s ; Hasan/Tamara 8x), bas = lecture d'un communique, decor, cadeau sans chute (0.08-0.32x). Duree 33 vs 48 s.
+  Production 7 j : Just Chatting 44 pub/10 res/89 jetes (62 % jetes) ; 26 rendus pour 4 publications/jour : remesurer hors rafale.
 - 2026-12-21 : Peak Live Moments (depuis 12-17) distribuee normalement : 20 Shorts, vues a 3 j mediane ~1140 (6 mesures),
   1000-2900 vues pour la plupart, 3 a 1-5 vues. 13/20 HasanAbi. Tests IRL relances en v2 (emotion seule, chat seul).
 - 2026-12-15 : 3 des 4 derniers Shorts = HasanAbi qui lit/commente l'actu (veto climat, tweet G20, titre "compares to
@@ -457,6 +463,7 @@ ones, and moves them to the entries.
 |---|---|---|---|---|
 | 2026-12-18 | MAX_QUEUED_JOBS 30 -> 40 (palier 3 de remontee Gemini) | plus de VOD gardees en file (60 jetees file pleine le 12-17), cles 3/4 utilisees (7/6 requetes) | VOD rendues/24h, requetes par cle, heure de saturation (reculer si avant le soir), renvois quota | pending |
 | 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | **ok** (2026-12-18 : 27 VOD/24h, 0 renvoi) - garde |
+| 2026-12-23 | Fix (__main__.py) : un plantage Python sort en code 3, que start_monitor.cmd redemarre (avant : code 1, arret definitif) | l'app repart seule apres un MemoryError | "App arretee (code 3)" dans monitor.log | pending |
 | 2026-12-22 | A/B gaming_short_no_intro_v1 : sans cold open et 15-30 s (cold_open false, ideal_seconds, trim_rules) | plus de Shorts > 2000 vues (24 % sans cold open contre 9 %) | part > 2000 vues et views_3d of B vs A (PAS la retention : un Short plus court est mecaniquement plus regarde) | pending |
 | 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | **not better** (2026-12-22, A 26 / B 31 : vues 974 vs 1044, retention 49 vs 56), removed |
 | 2026-12-21 | A/B irl_no_chat_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par le chat seul non rendus (b: skip_chat) | perf meilleure (appris source=chat -0.5) | retention_pct, perf of B vs A | pending |
@@ -524,6 +531,17 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-23 - app tombee sur un manque de memoire (corrige) ; guide hebdo refait
+
+- Gaming : coherence 4/4 acceptable. Guide refait (56 Shorts depuis le 12-12) : hauts = evenement vu en jeu, bas = annonces WoW
+  et Wordle. Faux concurrent retire (coiffeuse, 36 Shorts/36). gaming_short_no_intro_v1 : 0 mesure ; pas de 2e test, pour ne pas le brouiller.
+- IRL : coherence 2/4 nette, 1 debut en pleine reponse ("Yeah, I'd be climbing"), 1 fin sans chute (micro) : cas isoles, pas de fix.
+  0 publication depuis 11:40 le 12-22 (limite de 4/24 h deja depassee par la rafale), a verifier au retour. Tests v2 : B a 0 mesure.
+- App arretee le 12-22 a 23:55 (MemoryError, PC charge) sans redemarrer : un plantage Python sort en code 1, que
+  start_monitor.cmd prend pour un arret voulu. Sort maintenant en code 3 (redemarrage) ; fermer la fenetre arrete toujours l'app.
+- 22 VOD/24h, file 3 ; renvois Gemini du 12-22 surtout en 503 (13 h), 12-21 soir par quota : pas de palier. Le 12-22 :
+  Instagram 6 publies / 7 ProcessingFailedError (accepte), Facebook 13/13, 0 WinError apres 11:40, 0 copyright dans le log.
 
 ### 2026-12-22 (proprietaire) - test gaming_short_no_intro_v1 lance
 
@@ -616,60 +634,13 @@ ones, and moves them to the entries.
 - Palier 2 mesure sur 24 h : 27 VOD/24h (23 avant), 0 renvoi Gemini, ~140 requetes (cle1 68, k2 59, k3 7, k4 6),
   file 19, 60 jobs jetes file pleine : palier 3 (file 40). Prochain controle : heure de saturation, renvois quota.
 
-### 2026-12-17 (proprietaire) - chaine IRL remplacee
+### earlier (2026-10-23 to 2026-12-17)
 
-- Les Shorts IRL partent desormais sur la nouvelle chaine Peak Live Moments (@peaklivemomentss,
-  UC6a8krAaLh2ZTb6jxCDWB2g). L'ancienne PeakMoments sera supprimee par le proprietaire. Les statistiques
-  IRL repartent de zero : ne pas les comparer aux chiffres de l'ancienne chaine.
-
-### 2026-12-17 (proprietaire) - Instagram ProcessingFailedError resolu
-
-- Cause testee : Instagram refuse en envoi direct les Shorts 1080p60 de plus de ~45 s (44 s passe, 45,5 s
-  echoue, quel que soit le debit ; video_url depuis Facebook echoue aussi, code 2207076). La meme video en
-  720p30 passe, jusqu'a 85 s. Correctif : 2e essai en 720p30 (instagram.transcode). Les echecs [instagram]
-  doivent tomber a ~0 ; en compter encore = nouveau probleme.
-
-### 2026-12-17 - palier Gemini 2 : VOD_WORKERS 3 -> 4
-
-- Gaming : coherence 4/4 correcte (GTA, chasse, coop ; fins sur le resultat). gaming_no_text_screen_v1 A 2/1 VOD,
-  B 2/2 : attente. Concurrents de la semaine : hits = moment drole autour d'une personne (Vinny, CaseOh) ; rien de neuf.
-- IRL : coherence 4/4 Hasan (meme VOD) ; 1 debut sur une reaction sans son contexte ("Oh my god... Chad GPT"), 1 sur
-  la suite d'un sujet ("Maybe I was out clubbing", sujet commence 90 s avant). Pas de fix (cas isoles, a suivre).
-  Tests IRL en pause (mediane 6 vues).
-- Debit 23 VOD/24h, file 13, 27 jobs jetes file pleine ; le 12-16 renvois Gemini = 503 seulement, cles 3/4 encore
-  ouvertes a 23 h UTC (~156 requetes) ; PC peu charge (~250 min de travail, 1.5 min d'attente GPU sur 24 h) : palier 2
-  (VOD_WORKERS 4). Prochain controle : VOD/24h, heure de saturation des cles. Instagram : nouvelle erreur
-  "API access blocked" (OAuthException 5258005, 2x le 12-16) en plus des ProcessingFailedError (3x).
-
-### 2026-12-16 (proprietaire) - PeakMoments fabrique en proportion de ses 4 publications/jour ; TikTok sans brouillons
-
-- Reserve et rang de rendu proportionnels aux publications du jour (base 10/jour) : PeakMoments (4/jour) garde 12 Shorts au lieu de 30 et ne rend que ce qui entrerait dans ses 6 meilleurs au lieu de 15. Moins de VOD IRL telechargees et traitees. LiveActions! inchange.
-- Proposition "8 rendus max par VOD" : pas encore decidee par le proprietaire (la mesure ci-dessus en couvre deja une partie pour l'IRL). A remesurer avant de la reproposer.
-- TikTok : publication publique seulement, plus aucun brouillon (13725c5). App TikTok "In review" (retard annonce par TikTok) : ne pas la retirer.
-- Instagram : un echec d'envoi est retente une fois dans un nouveau conteneur (c1baf6f).
-
-### 2026-12-16 - guide hebdo, aucun changement de code
-
-- Gaming : coherence 4/4 correcte (WoW, zombies, LoL). Guide hebdo reecrit (ideal 25-45 s comme les DEFAULTS
-  du 12-11 ; horreur sombre, conduite, classements, infobulles en bas). gaming_no_text_screen_v1 : 0 mesure.
-- IRL : coherence 2/4 debuts en plein passage lu (Hasan, meme VOD : "Nazism I will...", "You either become..."),
-  4/4 = Hasan actu ; pas de fix (lectures, regle deja en place ; Hasan non limite). Tests IRL en pause.
-- Debit 20 VOD/24h, file 9 ; les 4 cles fermees vers 22 h le 12-15 (app arretee 02-14 h) : cible atteinte,
-  pas de palier. Prochain controle : saturation sur une journee pleine (reculer si avant le soir).
-- Infos de "Redif YTB" ajoutees aux regles (surveillance copyright, Instagram, TikTok). Instagram depuis 631fa1d :
-  1 Reel publie, 2 "Non envoye" (HTTP 400 ProcessingFailedError, 12-15 17:43 et 19:51). Proposition : plafond 8 rendus/VOD.
-
-### 2026-12-15 - test gaming_no_text_screen_v1 ; app arretee une bonne partie du 12-14/15
-
-- Gaming : coherence 4/4 acceptable (echecs, R6 Vegas, chat spam ; une fin echecs sur la mise en place). Test
-  gaming_no_text_screen_v1 lance. Guide hebdo du 12-16.
-- IRL : coherence 4/4 sur les bornes, mais 3/4 = Hasan qui lit l'actu (a suivre). irl_no_emotion_v1 B 11/3 VOD,
-  A 0 ; irl_no_chat_v1 0 : attente.
-- Debit 5 VOD/24h : app arretee 12-14 ~01-16 h, 18-00 h, 12-15 02-14 h (volontaire) ; renvois Gemini = 503/504, pas
-  de quota. Palier TOP_STREAMER 30 pas encore mesurable sur une journee : pas de palier. Prochain controle : 12-16.
-
-### earlier (2026-10-23 to 2026-12-15)
-
+- 12-17 (proprietaire) : IRL publie sur Peak Live Moments (UC6a8krAaLh2ZTb6jxCDWB2g), ne pas comparer a l'ancienne chaine.
+- 12-17 : palier Gemini 2 (VOD_WORKERS 3 -> 4) ; 23 VOD/24h. Instagram refusait les 1080p60 de plus de ~45 s (voir 12-21 pour l'etat actuel).
+- 12-16 (proprietaire) : reserve et rang de rendu IRL proportionnels aux 4 publications/jour (12 en reserve, rang 6) ;
+  TikTok public seulement, sans brouillons, app en revue : ne pas la retirer. Guide hebdo refait (gaming 25-45 s).
+- 12-15 : gaming_no_text_screen_v1 lance (retire le 12-22) ; app arretee une partie du 12-14/15 (volontaire).
 - 12-15 (proprietaire) : IRL bridee depuis le 11-02 (mediane 4 vues) : 4 uploads/jour (IRL_DAILY_UPLOADS), HasanAbi NE PAS limiter, tests IRL en pause jusqu'a une mediane > 100 vues a 3 j ; VOD GTA V a la moitie du budget (GTA_V_NAMES).
 - 12-13 : irl_no_chat_v1 lance ; palier Gemini 1 (TOP_STREAMER_CLIP_BUDGET 25 -> 30) ; 20 VOD/24h.
 - 12-12 : test irl_no_emotion_v1 lance (emotion seule non rendue) ; aucun test gaming (reglages du 12-11 en mesure) ; 19 VOD/24h apres le recul file 40 -> 30.
