@@ -524,6 +524,18 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-22 (proprietaire) - etude approfondie de la concurrence (rien de change, propositions au proprietaire)
+
+- Cold open, LiveActions! 11-05 au 12-19, n=415 : sans = 24 % de Shorts > 2000 vues, retention 62 ; avec = 9 %,
+  retention 51. Meme sens a duree, source et streamer comparables (permutation stratifiee p=0.02 sur > 2000 vues ;
+  p=0.24 sur les vues en general). Observationnel : a confirmer par un A/B gaming_cold_open_v1.
+- gaming_no_text_screen_v1 : A 26 / B 31 mesures, B moins bon (vues 974 vs 1044, retention 49 vs 56).
+- Jeunes chaines de clips (< 5 mois, echantillon par date, n=27) : mediane des medianes 1230 ; nous ~1000.
+- Premove Clips (nee 2026-09-28, 23 k abos, 11/jour) : mediane 337 k sur ses 37 derniers, un seul theme (echecs :
+  Jynxzi, Levy), 10-20 s, echiquier redessine avec fleches, titre = la question du coup.
+- "Top 5" d'un streamer (vault_clips_3000, drleek, Online.Clipzzz, Streamer_clips) : gros pics (100 k a 3 M) mais
+  tres irregulier (44 a 781 k sur une meme chaine).
+
 ### 2026-12-22 (proprietaire) - envois en trop (bug 1440p) et HasanAbi 18 fois de suite
 
 - Bug du 21/12 16:38 au 22/12 11:40 : la copie 1440p restait ouverte, Windows refusait de la supprimer, et
