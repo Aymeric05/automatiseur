@@ -335,7 +335,9 @@ def _upscaled(video_path: Path):
     viewers watching in 1080p or less: the same Short looks clearly sharper than a 1080p upload.
     The local 1080p file stays for Instagram, Facebook and TikTok.
     """
-    with tempfile.TemporaryDirectory() as folder:
+    # Never an error once the upload is done: Windows refuses to delete a file still open, and a Short
+    # already on YouTube was then counted as failed (2026-12-21: 41 uploads beyond the daily limits).
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         upscaled = Path(folder) / video_path.name
         try:
             subprocess.run(
@@ -397,8 +399,11 @@ def upload_video(
                 media_body=media,
             )
             response = None
-            while response is None:
-                _, response = request.next_chunk(num_retries=UPLOAD_RETRIES)
+            try:
+                while response is None:
+                    _, response = request.next_chunk(num_retries=UPLOAD_RETRIES)
+            finally:
+                media.stream().close()  # MediaFileUpload keeps the file open
         video_id = response.get("id") if isinstance(response, dict) else None
         if not video_id:
             raise YouTubeUploadError("La reponse YouTube ne contient pas d'identifiant.")

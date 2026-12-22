@@ -29,6 +29,11 @@ RESERVE_SIZE = 30
 # A moment is rendered only if it would rank among the best RENDER_RANK: the ones below are
 # almost always pushed out by better Shorts before being published (82 renders a day for 10).
 RENDER_RANK = 15
+# PeakMoments only (owner, 2026-12-22, after 18 HasanAbi Shorts in a row): past this many Shorts, a
+# streamer's others rank behind everyone else's in the reserve, and a streamer is never published
+# more than MAX_IN_A_ROW times in a row (the channel waits for someone else).
+MAX_PER_STREAMER = 3
+MAX_IN_A_ROW = 2
 # Both sizes are for 10 uploads a day: a channel publishing fewer keeps (and renders, and so
 # downloads) proportionally fewer, e.g. PeakMoments at 4 a day: a reserve of 12, the best 6 rendered.
 REFERENCE_DAILY_UPLOADS = 10
@@ -308,7 +313,7 @@ class VODShortsUploader:
         result, or None when no upload was due or no Short is ready.
         """
         ready = self._ready_shorts()
-        ready.sort(key=self._rank_key(ready), reverse=True)
+        ready = self._ranked(ready)
         for item in ready[self.reserve_size:]:
             if not item.shared:  # the other channel may still publish it
                 self._delete_local(item.short.output_path)  # below the top 30: never kept
@@ -318,14 +323,37 @@ class VODShortsUploader:
             self._write_manifest(self.output_dir / launch_event.KEPT_FILE,
                                  {"kept": [f"{item.vod_id}/{item.short.key}" for item in ready]})
         if self._arbitrate(ready):
-            ready.sort(key=self._rank_key(ready), reverse=True)
-        if not ready or not self.publishing or (
+            ready = self._ranked(ready)
+        repeated = self._repeated_streamer()
+        candidates = [item for item in ready if item.login != repeated]
+        if not candidates or not self.publishing or (
             self.quota is not None
             and (len(ready) < self.min_reserve or not self._upload_due(self._publication_window()))
         ):
             return None
-        best = ready[0]
+        best = candidates[0]
         return best.vod_id, self.upload(best.vod_id, best.short, best.metadata, game=best.game)
+
+    def _ranked(self, ready: list[_ReadyShort]) -> list[_ReadyShort]:
+        """The reserve, best first (see ``_rank_key``), varied on PeakMoments (``MAX_PER_STREAMER``)."""
+        ranked = sorted(ready, key=self._rank_key(ready), reverse=True)
+        if self.channel != "irl":
+            return ranked
+        seen: dict[str, int] = {}
+        places = []
+        for item in ranked:
+            seen[item.login] = seen.get(item.login, 0) + 1
+            places.append((item.failed, seen[item.login] > MAX_PER_STREAMER))
+        return [item for _, item in sorted(zip(places, ranked), key=lambda pair: pair[0])]
+
+    def _repeated_streamer(self) -> str | None:
+        """The streamer of PeakMoments' last ``MAX_IN_A_ROW`` Shorts, if the same: someone else goes next."""
+        if self.channel != "irl":
+            return None
+        published = [short for short in self._load_history()["shorts"] if short.get("channel") == self.channel]
+        published.sort(key=lambda short: str(short.get("uploaded_at") or ""))
+        last = [str(short.get("streamer") or "").lower() for short in published[-MAX_IN_A_ROW:]]
+        return last[0] if len(last) == MAX_IN_A_ROW and len(set(last)) == 1 else None
 
     def _publication_window(self) -> tuple[datetime, datetime] | None:
         """The hour over which the uploads YouTube allows are spread.
@@ -430,8 +458,6 @@ class VODShortsUploader:
         ready = self._ready_shorts()
         if len(ready) + ahead < self.render_rank:
             return True
-        key = self._rank_key(ready)
-        ready.sort(key=key, reverse=True)
         candidate = _ReadyShort(
             vod_id=vod_id, login=login.lower(), peak_viewers=0, failed=False, muted=False,
             short=VODShortResult(
@@ -445,6 +471,10 @@ class VODShortsUploader:
             metadata=ShortMetadata(title="", description=""),
             game=game,
         )
+        if self.channel == "irl":
+            return self._ranked([*ready, candidate]).index(candidate) + ahead < self.render_rank
+        key = self._rank_key(ready)
+        ready.sort(key=key, reverse=True)
         return key(candidate) > key(ready[self.render_rank - 1 - ahead])
 
     def _rank_bonus(self, login: str) -> int:

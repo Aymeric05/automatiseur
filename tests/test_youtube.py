@@ -21,6 +21,11 @@ class FakeMediaFileUpload:
         self.resumable = resumable
         self.__class__.instances.append(self)
 
+    def stream(self):
+        import io
+        self.closed_stream = getattr(self, "closed_stream", None) or io.BytesIO()
+        return self.closed_stream
+
 
 class FakeUploadRequest:
     def __init__(self) -> None:
@@ -168,6 +173,7 @@ class YouTubeTests(unittest.TestCase):
         self.assertEqual(video_id, "youtube123")
         self.assertEqual(video_url, "https://www.youtube.com/watch?v=youtube123")
         self.assertTrue(FakeMediaFileUpload.instances[-1].resumable)
+        self.assertTrue(FakeMediaFileUpload.instances[-1].stream().closed)  # Windows: the temporary file can go
         self.assertEqual(fake_service.videos_api.arguments["part"], "snippet,status")
         self.assertEqual(
             fake_service.videos_api.arguments["body"]["status"]["privacyStatus"],

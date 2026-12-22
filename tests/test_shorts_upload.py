@@ -288,6 +288,32 @@ class PublishNextTests(unittest.TestCase):
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 85}, "someone", "v9", 2, ahead=1))
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 99}, "someone", "v9", 2, ahead=2))
 
+    def _irl(self, vod_id, login, scores):
+        self._vod(vod_id, scores)
+        manifest = self.tmp / f"{vod_id}_processing.json"
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["broadcaster_login"] = login
+        for record in data["generated_shorts"].values():
+            record["channel"] = "irl"
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_peakmoments_never_publishes_a_streamer_more_than_twice_in_a_row(self):
+        self._irl("h", "hasanabi", [99, 98, 97, 96])
+        self._irl("e", "emiru", [50])
+        uploader = VODShortsUploader(self.tmp, uploader=self._upload, channel="irl")
+        while uploader.publish_next():
+            pass
+        self.assertEqual(self.uploaded, ["h 99", "h 98", "e 50", "h 97", "h 96"])
+        self._irl("h2", "hasanabi", [95])
+        self.assertIsNone(uploader.publish_next())  # waits for someone else
+
+    def test_a_streamer_filling_peakmoments_reserve_leaves_room_for_the_others(self):
+        self._irl("h", "hasanabi", [99, 98, 97, 96, 95, 94])
+        uploader = VODShortsUploader(self.tmp, uploader=self._upload, channel="irl", daily_upload_limit=4,
+                                     publishing=False)
+        self.assertTrue(uploader.would_enter_reserve({"gemini_score": 50}, "emiru", "v9", 2))
+        self.assertFalse(uploader.would_enter_reserve({"gemini_score": 50}, "hasanabi", "v9", 2))
+
     def test_shorts_rendered_without_the_profanity_filter_are_never_published(self):
         self._vod("old", [99])
         manifest = self.tmp / "old_processing.json"

@@ -524,6 +524,18 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-22 (proprietaire) - envois en trop (bug 1440p) et HasanAbi 18 fois de suite
+
+- Bug du 21/12 16:38 au 22/12 11:40 : la copie 1440p restait ouverte, Windows refusait de la supprimer, et
+  des Shorts deja en ligne etaient notes "[echec upload] ... WinError 32". Non comptes dans les limites :
+  LiveActions! et Peak Live Moments ont publie trop (39 Shorts retrouves en ligne, aucun doublon). Corrige ;
+  les 39 sont enregistres avec leur vraie heure. Ils n'ont pas ete envoyes sur Instagram / Facebook.
+  Leurs vues sont faussees par la rafale : ne pas en tirer de verdict (tests A/B compris).
+- Le proprietaire ne veut plus de series du meme streamer sur Peak Live Moments (remplace "HasanAbi NE PAS
+  limiter" du 12-15) : au plus 2 Shorts de suite du meme streamer (sinon la chaine attend), et au-dela de 3
+  Shorts par streamer dans la reserve, les autres streamers passent devant.
+- A verifier a chaque routine : aucun "[echec upload] ... WinError", 4 envois IRL max par 24 h, 2 de suite max.
+
 ### 2026-12-21 (proprietaire) - qualite d'abord : YouTube en 1440p, Instagram en original
 
 - Le proprietaire trouve les Shorts flous sur YouTube et prefere un Reel non publie a un Reel degrade.
