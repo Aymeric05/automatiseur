@@ -532,6 +532,11 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-23 (proprietaire) - Instagram de nouveau en 720p30
+
+- Le proprietaire accepte le 720p (remplace "original seul" du 12-21) : 720p30, 3 essais. Les refus
+  ProcessingFailedError doivent redevenir rares : les signaler de nouveau s'ils depassent ~10 %.
+
 ### 2026-12-23 - app tombee sur un manque de memoire (corrige) ; guide hebdo refait
 
 - Gaming : coherence 4/4 acceptable. Guide refait (56 Shorts depuis le 12-12) : hauts = evenement vu en jeu, bas = annonces WoW

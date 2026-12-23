@@ -18,13 +18,14 @@ def test_publish_reel_creates_uploads_waits_then_publishes(tmp_path, monkeypatch
         return {"success": True}
 
     monkeypatch.setattr(instagram, "_request", fake_request)
+    monkeypatch.setattr(instagram, "transcode", lambda path: path.read_bytes() + b"720")
     assert instagram.publish_reel(video, "tok", "me1", "Kai Cenat loses it #gaming", sleep=lambda s: None) == "m1"
-    assert calls[1] == ("POST", "https://rupload.facebook.com/ig-api-upload/c1", b"abc",
-                        {"offset": "0", "file_size": "3"})
+    assert calls[1] == ("POST", "https://rupload.facebook.com/ig-api-upload/c1", b"abc720",
+                        {"offset": "0", "file_size": "6"})
     assert [c[1].rsplit("/", 1)[-1] for c in calls[2:]] == ["c1", "c1", "media_publish"]
 
 
-def test_a_refused_upload_is_tried_once_more_in_a_fresh_container_with_the_original(tmp_path, monkeypatch):
+def test_a_refused_upload_is_tried_again_in_fresh_containers_in_720p(tmp_path, monkeypatch):
     video = tmp_path / "short.mp4"
     video.write_bytes(b"original")
     uploads, sent = [], []
@@ -35,7 +36,7 @@ def test_a_refused_upload_is_tried_once_more_in_a_fresh_container_with_the_origi
         if url.startswith("https://rupload/"):
             uploads.append(url)
             sent.append(data)
-            if len(uploads) == 1:
+            if len(uploads) < 3:
                 raise instagram.InstagramError("HTTP 400: ProcessingFailedError")
             return {"success": True}
         if "fields=status_code" in url:
@@ -43,6 +44,7 @@ def test_a_refused_upload_is_tried_once_more_in_a_fresh_container_with_the_origi
         return {"id": "m1"}
 
     monkeypatch.setattr(instagram, "_request", fake_request)
+    monkeypatch.setattr(instagram, "transcode", lambda path: path.read_bytes() + b"720")
     assert instagram.publish_reel(video, "tok", "me1", "t", sleep=lambda s: None) == "m1"
-    assert sent == [b"original", b"original"]
-    assert uploads == ["https://rupload/c0", "https://rupload/c1"]
+    assert sent == [b"original720"] * 3
+    assert uploads == ["https://rupload/c0", "https://rupload/c1", "https://rupload/c2"]

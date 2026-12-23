@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
+import tempfile
 import time
 from typing import Any
 import urllib.error
@@ -37,23 +39,33 @@ def _request(url: str, token: str, data: bytes | None = None, headers: dict[str,
         raise InstagramError(f"HTTP {error.code}: {error.read()[:300].decode(errors='replace')}") from None
 
 
+def transcode(path: Path) -> bytes:
+    """The video in 720p, 30 frames per second: faster for Instagram to process."""
+    with tempfile.TemporaryDirectory() as folder:
+        small = Path(folder) / "reel.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vf", "scale=720:1280:flags=lanczos",
+                        "-r", "30", "-c:v", "libx264", "-crf", "21", "-preset", "fast", "-c:a", "copy", str(small)],
+                       check=True, capture_output=True)
+        return small.read_bytes()
+
+
 def publish_reel(path: Path, token: str, user_id: str, caption: str,
                  sleep: Any = time.sleep, timeout: float = PROCESSING_TIMEOUT_SECONDS) -> str:
     """Publish the video as a Reel (also shown in the profile grid). Returns the media id."""
     query = urllib.parse.urlencode({"media_type": "REELS", "upload_type": "resumable",
                                     "caption": caption[:CAPTION_MAX_LENGTH]})
     # Instagram gives up on an upload it has not processed within about 33 s ("ProcessingFailedError"):
-    # 7 of 10 original Shorts (tested 2026-12-21). The owner prefers a Reel not sent to a lower quality
-    # one: always the original file, tried once more in a fresh container.
-    video = path.read_bytes()
-    for attempt in (1, 2):
+    # 7 of 10 original 1080p60 Shorts, 1 of 10 in 720p30, which passed when sent again (tested
+    # 2026-12-21). 720p30 by the owner's decision (2026-12-23), up to 3 tries in fresh containers.
+    video = transcode(path)
+    for attempt in (1, 2, 3):
         container = _request(f"{GRAPH}/{user_id}/media?{query}", token, method="POST")
         try:
             _request(container["uri"], token, data=video, method="POST",
                      headers={"offset": "0", "file_size": str(len(video))})
             break
         except InstagramError:
-            if attempt == 2:
+            if attempt == 3:
                 raise
     waited = 0.0
     while True:
