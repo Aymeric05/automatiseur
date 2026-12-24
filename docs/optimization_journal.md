@@ -264,6 +264,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- Concurrents (2026-12-25, 36 Shorts du 12-18 au 12-23) : 6 des 7 hauts = Asmongold qui commente une image ou une video (2.2-20.7x, 28-64 s), bas = Hasan
+  politique/preuve (0.11-0.38x, 83-121 s). Une seule chaine : affaiblit "commentaire assis = bas", ne prouve pas l'inverse.
 - Concurrents (2026-12-23, 73 Shorts depuis le 12-12, 5 chaines) : hauts = echange avec une personne a l'image (Kai Cenat et acteurs
   2-9x, 15-24 s ; Hasan/Tamara 8x), bas = lecture d'un communique, decor, cadeau sans chute (0.08-0.32x). Duree 33 vs 48 s.
   Production 7 j : Just Chatting 44 pub/10 res/89 jetes (62 % jetes) ; 26 rendus pour 4 publications/jour : remesurer hors rafale.
@@ -532,6 +534,16 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-25 - aucun changement ; coupures reseau du PC le 12-24
+
+- Gaming : coherence 3/4 (1 debut sur "It makes zero sense", choix de Gemini, bornes de phrase justes : cas isole). 5 publies/24 h.
+  gaming_short_no_intro_v1 : A 0, B 3 mesures : attente ; pas de 2e test, pour ne pas le brouiller. Concurrents : rien de net (Wordle CaseOh en haut et en bas).
+- IRL : coherence 3/4 (1 debut sur une reponse, "He's not half my age"). 4 publies/24 h (limite respectee), 2 de suite max. Tests v2 : no_emotion
+  A 7 / B 2, no_chat A 9 / B 0 : attente. Asmongold assis qui commente en haut (3.6-20.7x), contre la ligne "commentaire = bas" : a reconfirmer.
+- Reseau : echecs DNS (getaddrinfo) du 12-24 12 h au 12-25 00:52, par vagues, Wi-Fi en "connectivite limitee" 4 fois entre 20:22 et 22:29 ; cause
+  non etablie, retour sans relance a 00:53. 4 VOD/24h, 83 jobs jetes file pleine : jour non mesurable, pas de palier Gemini. Les envois
+  echoues restent en reserve. Depuis le 12-23 21 h : Instagram 7/7, Facebook 5/7 (2 coupures), 0 copyright dans le log.
+
 ### 2026-12-23 (proprietaire) - Instagram de nouveau en 720p30
 
 - Le proprietaire accepte le 720p (remplace "original seul" du 12-21) : 720p30, 3 essais. Les refus
@@ -609,38 +621,11 @@ ones, and moves them to the entries.
 - Debit 7 VOD/24h : app arretee 12-20 23:24 -> 12-21 14:17 (PC en veille, pas de Traceback) et 503 Google (26 renvois,
   surcharge, pas quota). Aucun palier Gemini (jour non mesurable). Prochain controle : debit sur 24 h pleines.
 
-### 2026-12-19 (proprietaire) - limite IRL de 4 par jour respectee
+### earlier (2026-10-23 to 2026-12-19)
 
-- Bug : la limite de 4 Shorts IRL par 24 h etait depassee (8 le 18/12) car la sonde "un essai de plus par
-  heure au-dela de la limite" (faite pour decouvrir la vraie limite YouTube de LiveActions!) s'appliquait
-  aussi a la limite choisie par le proprietaire. Corrige : pas de sonde sur la chaine IRL (RollingQuota
-  probe=False). A verifier : 4 publications IRL maximum par 24 h glissantes.
-
-### 2026-12-19 - aucun changement ; debit borne par le filtre de reserve, pas par Gemini
-
-- Gaming : coherence 4/4 acceptable (Sodapoppin WoW, chien Louis). gaming_no_text_screen_v1 A 7/5 VOD, B 14/10
-  (ret 86.0 vs 57.1, perf 0.2 vs 0.3) : attente (20 par variante). Concurrents : memes hauts/bas que le 12-13, rien de
-  neuf (miniatures non revues). Instagram 10 publies / 1 ProcessingFailedError (9 %) ; Facebook 11 ; 0 copyright.
-- IRL : coherence 4/4 correcte (scenes a plusieurs, fins sur la chute). Rapport corrige (demande "Redif YTB") : la
-  mediane IRL qui decide la pause des tests ne compte que la nouvelle chaine Peak Live Moments (depuis 12-17 14:15 UTC) :
-  8 Shorts mesures, mediane 3.5 vues (3 premiers 1071-1311, les 5 suivants 0-5) : tests IRL toujours en pause.
-- Debit 11 VOD/24h : 207 VOD non telechargees par le filtre de reserve (reserves pleines, 14:35-21:25 sans VOD admise),
-  0 renvoi quota, ~100 requetes Gemini (k3/k4 ~5). Palier 3 (file 40) pas encore mesure sur un jour plein : pas de palier.
-  Prochain controle : debit sur 24 h pleines ; si le filtre reste la limite, monter Gemini n'apporte rien.
-
-### 2026-12-18 - palier Gemini 3 : MAX_QUEUED_JOBS 30 -> 40
-
-- Gaming : coherence 4/4 acceptable (WoW raid, tilt) ; 1 Short de 58 s qui finit hors sujet ("Starfire crit"), isole.
-  gaming_no_text_screen_v1 A 5/3 VOD, B 6/4 : attente. Production : LoL 3 pub/4 res/21 jetes sur 7 j alors que
-  category=LoL est le meilleur point appris (+1.4) : a suivre. Instagram : 6 Reels, 1 ProcessingFailedError apres
-  le fix 720p30 (12-17 20:17, Valkyrae). Aucune suppression copyright. Facebook 10 publies.
-- IRL : coherence 2/4 debuts en plein sujet ("Wait, so I was right...", Hasan qui lit un veto en cours de lecture) ;
-  pas de fix (lecture deja dans le prompt, "Wait" ouvre aussi de bons hooks). Tests IRL en pause (mediane 6 vues).
-- Palier 2 mesure sur 24 h : 27 VOD/24h (23 avant), 0 renvoi Gemini, ~140 requetes (cle1 68, k2 59, k3 7, k4 6),
-  file 19, 60 jobs jetes file pleine : palier 3 (file 40). Prochain controle : heure de saturation, renvois quota.
-
-### earlier (2026-10-23 to 2026-12-17)
-
+- 12-19 (proprietaire) : limite de 4 Shorts IRL par 24 h glissantes respectee (RollingQuota probe=False, 8 publies le 12-18).
+- 12-19 : aucun changement ; 11 VOD/24h, 207 VOD ecartees par le filtre de reserve (reserves pleines) : dans ce cas monter Gemini n'apporte rien.
+- 12-18 : palier Gemini 3 (MAX_QUEUED_JOBS 30 -> 40) ; palier 2 mesure a 27 VOD/24h, ~140 requetes, 0 renvoi.
 - 12-17 (proprietaire) : IRL publie sur Peak Live Moments (UC6a8krAaLh2ZTb6jxCDWB2g), ne pas comparer a l'ancienne chaine.
 - 12-17 : palier Gemini 2 (VOD_WORKERS 3 -> 4) ; 23 VOD/24h. Instagram refusait les 1080p60 de plus de ~45 s (voir 12-21 pour l'etat actuel).
 - 12-16 (proprietaire) : reserve et rang de rendu IRL proportionnels aux 4 publications/jour (12 en reserve, rang 6) ;
