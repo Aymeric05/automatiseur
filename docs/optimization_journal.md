@@ -54,6 +54,9 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents (2026-12-26, 28 Shorts du 12-20 au 12-25) : CaseOh en haut (Wordle 2.9-5.3x) et en bas (0.13-0.5x) : le Wordle
+  n'est plus "bas" (contre la ligne du 12-23), rien de net. Production 7 j : chat 68 pub/24 res/33 jetes (26 % jetes) vs transcript
+  24/6/66 (69 %) ; Rainbow Six 27/0/6, Path of Exile 2 2/8/11. Fins sur une question : 10 Shorts sur 302 en 6 j (3 %), pas de fix.
 - Concurrents (2026-12-23, 56 Shorts depuis le 12-12, 7 chaines apres retrait d'une coiffeuse prise pour "buddha") : hauts = evenement
   ou echange drole (Soda otage de raid 2.4x, Vinny 4-6x), bas = annonces WoW (0.20-0.26x) et Wordle CaseOh (0.26-0.34x). Duree 62 vs 59 s.
   Production 7 j : chat 83 pub/11 res/40 jetes (30 % jetes) vs transcript 16/14/32 (52 %) ; VALORANT 16/0/5, Act Normal 1/5/10.
@@ -264,6 +267,9 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- Concurrents (2026-12-26, 45 Shorts du 12-20 au 12-25) : Asmongold qui commente une image en haut (3-24x) ET en bas (0.29-0.46x),
+  meme cadrage sur les miniatures : ce format ne separe rien. Bas = Hasan politique (0.12-0.37x), confirme. Production 7 j :
+  Just Chatting 24 pub/11 res/68 jetes (66 % jetes) ; emotion 3/1/11, chat 2/1/11 : va dans le sens des deux tests en cours.
 - Concurrents (2026-12-25, 36 Shorts du 12-18 au 12-23) : 6 des 7 hauts = Asmongold qui commente une image ou une video (2.2-20.7x, 28-64 s), bas = Hasan
   politique/preuve (0.11-0.38x, 83-121 s). Une seule chaine : affaiblit "commentaire assis = bas", ne prouve pas l'inverse.
 - Concurrents (2026-12-23, 73 Shorts depuis le 12-12, 5 chaines) : hauts = echange avec une personne a l'image (Kai Cenat et acteurs
@@ -533,6 +539,17 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-26 - aucun changement ; PC en veille 37 h
+
+- Gaming : coherence 3/4 (1 fin sur "What is that?"). 0 publie/24 h (PC eteint) ; 14 publies le 12-25 de 01 h a 09 h.
+  gaming_short_no_intro_v1 : A 0, B 5 mesures : attente ; pas de 2e test, pour ne pas le brouiller.
+- IRL : coherence 3/4 (1 debut en pleine reponse, "Oh my god Yeah, I was like"). 0 publie/24 h. Tests v2 : no_emotion A 7 / B 4,
+  no_chat A 11 / B 0 : attente. Guide concurrents a refaire le 12-30.
+- PC : debranche et capot ferme le 12-25 a 09:20, puis veille prolongee, reveil le 12-26 a 23:00. Le 12-24, 3 ecrans bleus 0x133
+  (DPC_WATCHDOG_VIOLATION, 15:47, 16:55, 18:58), cause non cherchee. Au reveil : Wi-Fi a 36 %, 50-66 % de pings perdus (routeur compris),
+  Twitch et YouTube injoignables, 1 envoi echoue (garde en reserve). Avant l'arret : 47 VOD terminees de 01 h a 09 h 20 le 12-25,
+  25 renvois Gemini (503 puis quota). Jour non mesurable, pas de palier. Instagram 14/14, Facebook 14/14, 0 copyright dans le log.
 
 ### 2026-12-25 - aucun changement ; coupures reseau du PC le 12-24
 
