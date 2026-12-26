@@ -54,6 +54,10 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Production (2026-12-27, journal du 12-15 au 12-27) : le controle d'image figee (MAX_STILL_SHARE 0.5) ecarte 52 % des moments
+  Rainbow Six admis en reserve (123 -> 59, 23 VOD) et 56 % des moments Chess (59 -> 26, 12 VOD), tous de Jynxzi ; WoW 14 % (92 -> 79).
+  Ses Shorts publies en decembre font comme les autres (mediane 1007 vues contre 842, > 2000 : 6 % contre 10 %) : rien ne
+  montre un gain a assouplir le controle. Piste : faire ce controle avant le trim Gemini, pour economiser des appels.
 - Concurrents (2026-12-26, 28 Shorts du 12-20 au 12-25) : CaseOh en haut (Wordle 2.9-5.3x) et en bas (0.13-0.5x) : le Wordle
   n'est plus "bas" (contre la ligne du 12-23), rien de net. Production 7 j : chat 68 pub/24 res/33 jetes (26 % jetes) vs transcript
   24/6/66 (69 %) ; Rainbow Six 27/0/6, Path of Exile 2 2/8/11. Fins sur une question : 10 Shorts sur 302 en 6 j (3 %), pas de fix.
@@ -540,6 +544,16 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-27 - aucun changement ; app repartie depuis 1 h seulement
+
+- Gaming : memes Shorts rendus que le 12-26 (coherence 3/4, 1 fin sur "What is that?"). 6 publies/24 h. gaming_short_no_intro_v1 :
+  A 4, B 13 mesures (vues 612 vs 968) : attente (40 par variante). Production : controle d'image figee, voir Knowledge.
+- IRL : memes Shorts rendus que le 12-26. 0 publie/24 h : 12 en reserve, fenetre ouverte de 23:39 a 00:39, a verifier au
+  prochain run. Tests v2 : no_emotion A 9 / B 6, no_chat A 13 / B 2 : attente. Concurrents : pas de donnees nouvelles, guide le 12-30.
+- Debit : 0 VOD rendue/24 h (PC en veille jusqu'au 12-26 a 23:01), file 35 : jour non mesurable, pas de palier. Reseau revenu
+  (0 % de pings perdus). Depuis le reveil : Instagram 5/6, Facebook 5/6 (1 coupure DNS chacun), 0 copyright dans le log.
+  Les "HTTP 403" de yt-dlp ne font perdre aucun moment (un controle impossible garde le moment).
+
 ### 2026-12-26 - aucun changement ; PC en veille 37 h
 
 - Gaming : coherence 3/4 (1 fin sur "What is that?"). 0 publie/24 h (PC eteint) ; 14 publies le 12-25 de 01 h a 09 h.
@@ -628,18 +642,9 @@ ones, and moves them to the entries.
   1 sur 10, qui passe au 2e essai. Desormais : 720p30, 2e essai 720p30 dans un nouveau conteneur, 3e en
   540p30. Les echecs [instagram] doivent tomber pres de 0.
 
-### 2026-12-21 - tests IRL relances sur Peak Live Moments
+### earlier (2026-10-23 to 2026-12-21)
 
-- Gaming : coherence 3/4 correcte, 1 fin en pleine phrase ("Oh, I didn't know you could do", isolee : pas de fix).
-  gaming_no_text_screen_v1 A 17/12 VOD, B 28/20 (perf 0.2 vs 0.1, ret 59.2 vs 51.2) : attente (A < 20). Instagram 8 publies /
-  3 ProcessingFailedError (27 %) ; Facebook 11 ; 0 copyright. Guide concurrents a refaire le 12-23.
-- IRL : coherence 4/4 correcte. Peak Live Moments : 20 publies, vues a 3 j mediane ~1140 (> 100, seuil du 12-15) : tests
-  relances en v2 (irl_no_emotion_v2, irl_no_chat_v2, donnees v1 ecartees). 4 publies/24 h (limite respectee) ; 13/20 HasanAbi.
-- Debit 7 VOD/24h : app arretee 12-20 23:24 -> 12-21 14:17 (PC en veille, pas de Traceback) et 503 Google (26 renvois,
-  surcharge, pas quota). Aucun palier Gemini (jour non mesurable). Prochain controle : debit sur 24 h pleines.
-
-### earlier (2026-10-23 to 2026-12-19)
-
+- 12-21 : tests IRL relances en v2 sur Peak Live Moments (20 publies, mediane a 3 j ~1140 vues) ; 7 VOD/24h (veille du PC, 503 Google).
 - 12-19 (proprietaire) : limite de 4 Shorts IRL par 24 h glissantes respectee (RollingQuota probe=False, 8 publies le 12-18).
 - 12-19 : aucun changement ; 11 VOD/24h, 207 VOD ecartees par le filtre de reserve (reserves pleines) : dans ce cas monter Gemini n'apporte rien.
 - 12-18 : palier Gemini 3 (MAX_QUEUED_JOBS 30 -> 40) ; palier 2 mesure a 27 VOD/24h, ~140 requetes, 0 renvoi.
