@@ -17,10 +17,12 @@ from .performance import PerformanceModel, external_points, features
 from .shorts_metadata import ShortMetadata
 from .streamer_lists import add_streamer, load_top_streamers
 from .vod_shorts import VODShortResult
-from .youtube import fetch_video_statistics, find_uploaded_video, upload_video
+from .youtube import PROCESSING_PROBLEM, fetch_video_statistics, find_uploaded_video, upload_video
 
 UPLOAD_PRIVACY = "private"  # default visibility of automatic uploads
 UPLOAD_PRIVACIES = frozenset({"private", "unlisted", "public"})
+# LiveActions! tries one more upload an hour beyond its 10 a day, but never more than this in 24 hours.
+UPLOAD_CEILING = 15
 QUOTA_ERROR_REASONS = ("quotaExceeded", "uploadLimitExceeded", "dailyLimitExceeded")
 # The reserve keeps the best Shorts only: the next ones to publish (as many as
 # YouTube allows in 24 hours) and backups, ready to go when the computer is
@@ -123,6 +125,7 @@ class VODShortsUploader:
         publishing: bool = True,
         arbiter: Callable[[list[dict[str, Any]]], dict[str, float]] | None = None,
         after_upload: Callable[[Path, ShortMetadata], None] | None = None,
+        recent_uploads: Callable[[], dict[str, datetime]] | None = None,
     ) -> None:
         if privacy not in UPLOAD_PRIVACIES:
             raise ValueError(f"privacy must be one of {sorted(UPLOAD_PRIVACIES)}")
@@ -135,6 +138,9 @@ class VODShortsUploader:
         self.channel = channel
         # Called with each Short published on YouTube, before its file is deleted (the TikTok draft).
         self.after_upload = after_upload
+        # What is really online on the channel (id and time), read before each upload: an upload the
+        # app does not know of still counts (39 went out beyond the limits on 2026-12-21).
+        self._recent_uploads = recent_uploads
         # False until the channel is authorized: its reserve is kept up to date, nothing is uploaded.
         self.publishing = publishing
         prefix = "" if channel == "gaming" else f"{channel}_"
@@ -144,7 +150,7 @@ class VODShortsUploader:
             RollingQuota(output_dir / f"{prefix}youtube_uploads.json", daily_upload_limit, clock=self._clock,
                          # PeakMoments' 4 a day is the owner's choice (2026-12-16), not YouTube's limit:
                          # never probed beyond (it published 8 in 24 h on 2026-12-18).
-                         probe=channel == "gaming")
+                         probe=channel == "gaming", ceiling=UPLOAD_CEILING)
             if daily_upload_limit is not None
             else None
         )
@@ -212,6 +218,16 @@ class VODShortsUploader:
                 short.candidate_id, short.output_path, "error",
                 error=f"Fichier video introuvable ou vide : {short.output_path}",
             )
+        if self.quota is not None and self._recent_uploads is not None:
+            try:
+                online = self._recent_uploads()
+            except Exception as error:  # limits not verified: nothing goes out, tried again later
+                return ShortUploadResult(
+                    short.candidate_id, short.output_path, "error", title=metadata.title,
+                    error=f"Shorts en ligne non verifies, rien n'est envoye : {error}",
+                )
+            known = {entry.get("video_id") for entry in self._load_history()["shorts"]}
+            self.quota.add_uses([moment for video_id, moment in online.items() if video_id not in known])
         errors = manifest.get("youtube_upload_errors")
         if isinstance(errors, dict) and short.key in errors:
             # Its last upload failed: it may have reached YouTube anyway (a drop before the answer).
@@ -680,8 +696,13 @@ class VODShortsUploader:
         if not followed:
             return None
         try:
+            known = {entry.get("video_id") for entry in history["shorts"]}
+            cut = {  # uploads cut halfway, unknown to the app
+                video_id: moment for video_id, moment in (self._recent_uploads() if self._recent_uploads else {}).items()
+                if video_id not in known and now - moment > timedelta(days=1)
+            }
             statistics = self._statistics_fetcher(
-                [entry["video_id"] for entry in followed], self.client_secrets_path, self.token_path
+                [*(entry["video_id"] for entry in followed), *cut], self.client_secrets_path, self.token_path
             )
         except Exception as error:
             self._statistics_retry_at = now + timedelta(hours=1)
@@ -690,6 +711,10 @@ class VODShortsUploader:
         for entry in followed:
             values = dict(statistics.get(entry["video_id"]) or {})
             problem = values.pop("problem", None)
+            if problem == PROCESSING_PROBLEM and now - datetime.fromisoformat(entry["uploaded_at"]) < timedelta(days=1):
+                problem = None  # still normal
+            elif problem is None and values and entry.get("problem") == PROCESSING_PROBLEM:
+                entry.pop("problem")  # finished at last
             if not values and not problem:
                 # Missing from YouTube: removed (or deleted in Studio). Confirmed at the next reading.
                 problem = "retire de YouTube" if entry.get("missing_since") else None
@@ -729,12 +754,15 @@ class VODShortsUploader:
                 retention_note = f" ; retention non lue ({error})"
         history[fetched_key] = now.isoformat()
         self._write_manifest(self.history_path, history)
+        stuck = [str(entry.get("title")) for entry in followed if entry.get("problem") == PROCESSING_PROBLEM]
+        stuck += [f"video {i}" for i in cut if (statistics.get(i) or {}).get("problem") == PROCESSING_PROBLEM]
         total = sum(entry.get("views", 0) for entry in followed)
         best = max(followed, key=lambda entry: entry.get("views", 0))
         return (
             f"Statistiques YouTube : {len(followed)} Shorts sur {STATISTICS_DAYS} jours, {total} vues ; "
             f"meilleur : {best.get('title', best['video_id'])} ({best.get('views', 0)} vues)"
             + retention_note
+            + (f" ; BLOQUES EN TRAITEMENT depuis plus de 24 h, a supprimer : {', '.join(stuck)}" if stuck else "")
             + (f" ; liste noire : {', '.join(newly_blocked)}" if newly_blocked else "")
         )
 

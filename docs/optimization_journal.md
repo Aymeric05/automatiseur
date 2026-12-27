@@ -544,6 +544,17 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-27 (proprietaire) - garde-fou contre les envois en trop, envois coupes detectes
+
+- Avant chaque envoi, l'app lit les Shorts reellement en ligne sur la chaine (1 unite d'API) : ceux qu'elle ne
+  connait pas comptent dans la limite des 24 h. Lecture impossible = rien n'est envoye. Plafond absolu de 15 par
+  24 h sur LiveActions! (sonde d'un envoi par heure comprise), 4 sur Peak Live Moments.
+- Cause des 5 Shorts bloques du 12-24 : une coupure pendant l'envoi laisse une video vide (duree P0D), que l'essai
+  suivant prenait pour le Short publie. Corrige (youtube.find_uploaded_video) : le Short est renvoye.
+- Statistiques (toutes les 6 h) : "BLOQUES EN TRAITEMENT depuis plus de 24 h, a supprimer : ..." dans le log. A
+  chaque routine, chercher cette ligne et la signaler au proprietaire (suppression a la main dans Studio).
+- Le proprietaire a refuse la publication reservee a 12h-18h : ne pas la reproposer.
+
 ### 2026-12-27 (proprietaire) - avertissement verifie, 5 Shorts bloques supprimes
 
 - Page des avertissements de LiveActions! : 1 sur 3, recu le 2026-10-18, demande faite par Caedrel lui-meme

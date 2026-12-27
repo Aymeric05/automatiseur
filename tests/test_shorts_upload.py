@@ -288,6 +288,51 @@ class PublishNextTests(unittest.TestCase):
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 85}, "someone", "v9", 2, ahead=1))
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 99}, "someone", "v9", 2, ahead=2))
 
+    def _guarded(self, online, **options):
+        return VODShortsUploader(self.tmp, uploader=self._upload, daily_upload_limit=4, min_reserve=1, channel="irl",
+                                 random_source=lambda: 0.0, recent_uploads=online, **options)
+
+    def test_uploads_the_app_does_not_know_of_count_in_the_limit(self):
+        self._irl("v", "emiru", [90])
+        now = datetime.now(timezone.utc)
+        uploader = self._guarded(lambda: {f"x{n}": now - timedelta(hours=n) for n in range(1, 5)})
+        self.assertEqual(uploader.publish_next()[1].status, "deferred")
+        self.assertEqual(self.uploaded, [])
+        self.assertIsNone(uploader.publish_next())  # remembered: YouTube is not asked again
+
+    def test_nothing_is_sent_when_the_channel_cannot_be_checked(self):
+        self._irl("v", "emiru", [90])
+
+        def down():
+            raise RuntimeError("network")
+
+        self.assertEqual(self._guarded(down).publish_next()[1].status, "error")
+        self.assertEqual(self.uploaded, [])
+        # The Short is not marked as failed: it keeps its place.
+        self.assertNotIn("youtube_upload_errors", json.loads((self.tmp / "v_processing.json").read_text(encoding="utf-8")))
+
+    def test_known_uploads_are_not_counted_twice(self):
+        self._irl("a", "emiru", [90])
+        self._irl("b", "kaicenat", [80])
+        now, online = datetime.now(timezone.utc), {}
+        uploader = self._guarded(lambda: online)
+        uploader.publish_next()
+        online["yt1"] = now  # the one just published
+        uploader.publish_next()
+        self.assertEqual(len(uploader.quota.uses()), 2)
+
+    def test_a_short_stuck_in_processing_for_a_day_is_reported(self):
+        now = datetime.now(timezone.utc)
+        (self.tmp / "published_shorts.json").write_text(json.dumps({"shorts": [
+            {"video_id": "old", "title": "Stuck", "uploaded_at": (now - timedelta(days=2)).isoformat()},
+            {"video_id": "new", "title": "Recent", "uploaded_at": now.isoformat()},
+        ]}), encoding="utf-8")
+        stats = {i: {"views": 0, "likes": 0, "comments": 0, "problem": "traitement YouTube bloque"} for i in ("old", "new", "cut")}
+        line = VODShortsUploader(self.tmp, uploader=self._upload, statistics_fetcher=lambda *a: stats,
+                                  recent_uploads=lambda: {"cut": now - timedelta(days=2)}).refresh_statistics()
+        self.assertIn("a supprimer : Stuck, video cut", line)
+        self.assertNotIn("Recent,", line)
+
     def _irl(self, vod_id, login, scores):
         self._vod(vod_id, scores)
         manifest = self.tmp / f"{vod_id}_processing.json"
@@ -741,6 +786,19 @@ class RollingQuotaTests(unittest.TestCase):
             quota = RollingQuota(Path(directory) / "irl_uploads.json", 4, clock=lambda: now[0], probe=False)
             for _ in range(4):
                 quota.record_use()
+            now[0] += timedelta(hours=5)
+            self.assertEqual(quota.remaining(), 0)
+
+
+    def test_never_more_than_the_ceiling_probes_included(self):
+        from twitch_auto_clipper.daily_quota import RollingQuota
+
+        with tempfile.TemporaryDirectory() as directory:
+            now = [datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)]
+            quota = RollingQuota(Path(directory) / "u.json", 2, clock=lambda: now[0], ceiling=3)
+            quota.add_uses([now[0] - timedelta(hours=h) for h in (3, 2, 30)])  # 30 h ago: not counted
+            self.assertEqual(quota.remaining(), 1)  # a probe
+            quota.record_use()
             now[0] += timedelta(hours=5)
             self.assertEqual(quota.remaining(), 0)
 

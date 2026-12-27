@@ -132,6 +132,7 @@ class RollingQuota:
     ``limit`` (the uploads known to pass), one more is tried every
     ``PROBE_INTERVAL`` until YouTube refuses: its real limit decides.
     ``probe=False``: ``limit`` is a cap chosen by the owner, never exceeded.
+    ``ceiling``: never more uses than this in 24 hours, probes included.
     """
 
     WINDOW = timedelta(hours=24)
@@ -144,12 +145,14 @@ class RollingQuota:
         limit: int,
         clock: Callable[[], datetime] | None = None,
         probe: bool = True,
+        ceiling: int | None = None,
     ) -> None:
         if limit < 1:
             raise ValueError("limit must be positive")
         self.path = path
         self.limit = limit
         self.probe = probe
+        self.ceiling = ceiling
         self._clock = clock or (lambda: datetime.now(timezone.utc))
 
     def remaining(self) -> int:
@@ -158,6 +161,8 @@ class RollingQuota:
             return 0
         if len(uses) < self.limit:
             return self.limit - len(uses)
+        if self.ceiling is not None and len(uses) >= self.ceiling:
+            return 0
         return 1 if self.probe and self._clock() - max(uses) >= self.PROBE_INTERVAL else 0
 
     def available(self) -> bool:
@@ -170,6 +175,14 @@ class RollingQuota:
     def record_use(self) -> None:
         uses, _ = self._state()
         self._write([*uses, self._clock()], None)  # an accepted upload ends any pause
+
+    def add_uses(self, moments: list[datetime]) -> int:
+        """Count uses made without being recorded; returns how many were new."""
+        uses, retry_after = self._state()
+        new = [m for m in moments if m not in uses and self._clock() - m < self.WINDOW]
+        if new:
+            self._write(sorted([*uses, *new]), retry_after)
+        return len(new)
 
     def mark_exhausted(self) -> None:
         """YouTube refused: pause, then try again."""

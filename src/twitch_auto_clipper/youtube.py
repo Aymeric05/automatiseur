@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime
 import subprocess
 import tempfile
 import time
@@ -24,6 +24,7 @@ UPLOAD_RETRIES = 5  # network errors and timeouts, with growing pauses
 # ("Traitement abandonne" in Studio) disappears from the API like a removed one; it is not.
 PROCESSING_CHECK_SECONDS = 30
 PROCESSING_TIMEOUT_SECONDS = 15 * 60
+PROCESSING_PROBLEM = "traitement YouTube bloque"  # received, but still not playable
 WARNING_REASONS = frozenset({"copyright", "legal", "trademark", "termsOfUse", "inappropriate"})
 
 
@@ -175,7 +176,7 @@ def authorize_channel(
 def find_uploaded_video(
     title: str, client_secrets_path: Path, token_path: Path, expected_channel_id: str | None = None,
 ) -> tuple[str, str] | None:
-    """The channel's recent upload with exactly this title, or None (3 API quota units).
+    """The channel's recent upload with exactly this title, or None (4 API quota units).
 
     An upload cut by a network drop can still reach YouTube without the app getting
     the confirmation: before sending it again, the app looks for it here.
@@ -186,11 +187,31 @@ def find_uploaded_video(
     items = service.playlistItems().list(
         part="snippet", playlistId=playlist, maxResults=50
     ).execute(num_retries=UPLOAD_RETRIES).get("items", [])
-    for item in items:
-        if item["snippet"].get("title") == title:
-            video_id = item["snippet"]["resourceId"]["videoId"]
-            return video_id, f"https://www.youtube.com/watch?v={video_id}"
+    ids = [item["snippet"]["resourceId"]["videoId"] for item in items if item["snippet"].get("title") == title]
+    if not ids:
+        return None
+    # An upload cut halfway leaves an empty video online (no duration, "processing" forever): taken for
+    # the published Short, it was never sent again (5 Shorts on 2026-12-24).
+    videos = service.videos().list(part="contentDetails", id=",".join(ids)).execute(num_retries=UPLOAD_RETRIES)
+    for video in videos.get("items", []):
+        if video.get("contentDetails", {}).get("duration") not in (None, "P0D"):
+            return video["id"], f"https://www.youtube.com/watch?v={video['id']}"
     return None
+
+
+def fetch_recent_uploads(
+    client_secrets_path: Path, token_path: Path, expected_channel_id: str,
+) -> dict[str, datetime]:
+    """The channel's last 50 uploads really online: video id and publication time (1 API quota unit)."""
+    service = authenticate_youtube(client_secrets_path, token_path, expected_channel_id, allow_browser=False)
+    items = service.playlistItems().list(
+        part="contentDetails", playlistId="UU" + expected_channel_id[2:], maxResults=50
+    ).execute(num_retries=UPLOAD_RETRIES).get("items", [])
+    return {
+        item["contentDetails"]["videoId"]: datetime.fromisoformat(
+            item["contentDetails"]["videoPublishedAt"].replace("Z", "+00:00"))
+        for item in items if item["contentDetails"].get("videoPublishedAt")
+    }
 
 
 def fetch_video_retention(
@@ -288,7 +309,9 @@ def fetch_video_statistics(
                 }
                 status = item.get("status", {})
                 blocked = (item.get("contentDetails", {}).get("regionRestriction") or {}).get("blocked")
-                if status.get("uploadStatus") == "rejected" and status.get("rejectionReason") in WARNING_REASONS:
+                if status.get("uploadStatus") == "uploaded":
+                    statistics[item["id"]]["problem"] = PROCESSING_PROBLEM
+                elif status.get("uploadStatus") == "rejected" and status.get("rejectionReason") in WARNING_REASONS:
                     statistics[item["id"]]["problem"] = f"rejete ({status['rejectionReason']})"
                 elif blocked:
                     statistics[item["id"]]["problem"] = f"bloque dans {len(blocked)} pays"

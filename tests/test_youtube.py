@@ -322,3 +322,28 @@ class YouTubeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FindUploadedVideoTests(unittest.TestCase):
+    def test_an_upload_cut_halfway_is_not_taken_for_the_published_short(self):
+        from unittest.mock import MagicMock
+
+        from twitch_auto_clipper import youtube
+
+        def service(durations):
+            fake = MagicMock()
+            fake.channels().list().execute.return_value = {
+                "items": [{"contentDetails": {"relatedPlaylists": {"uploads": "UUx"}}}]}
+            fake.playlistItems().list().execute.return_value = {
+                "items": [{"snippet": {"title": "T", "resourceId": {"videoId": i}}} for i in durations]}
+            fake.videos().list().execute.return_value = {
+                "items": [{"id": i, "contentDetails": {"duration": d}} for i, d in durations.items()]}
+            return fake
+
+        def find(durations):
+            with patch.object(youtube, "authenticate_youtube", return_value=service(durations)):
+                return youtube.find_uploaded_video("T", Path("c"), Path("t"), "UCx")
+
+        self.assertIsNone(find({"cut": "P0D"}))
+        self.assertEqual(find({"cut": "P0D", "whole": "PT25S"})[0], "whole")
+        self.assertIsNone(find({}))

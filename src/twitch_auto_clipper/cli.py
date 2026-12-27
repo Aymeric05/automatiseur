@@ -61,6 +61,7 @@ from .youtube import (
     ANALYTICS_TOKEN_NAME,
     authorize_channel,
     authorize_youtube_analytics,
+    fetch_recent_uploads,
     fetch_video_retention,
     YouTubeUploadError,
     authenticate_youtube,
@@ -784,6 +785,9 @@ def main() -> int:
                     ) if publishing else None,
                     channel=channel,
                     after_upload=after_upload,
+                    recent_uploads=partial(
+                        fetch_recent_uploads, args.youtube_client_secrets, token_path, channel_id
+                    ) if channel_id else None,
                 )
 
             tiktok_token = args.youtube_token.with_name(TIKTOK_TOKEN_NAME)
