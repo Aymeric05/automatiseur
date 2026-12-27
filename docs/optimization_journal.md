@@ -544,6 +544,17 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-28 - aucun changement ; PC allume ~2 h 30 sur 24 h
+
+- Gaming : coherence 3/4 (la fin sur "What is that?" est le meme Short que les 12-26 et 12-27). 5 publies/24 h. gaming_short_no_intro_v1 :
+  A 3, B 10 mesures (vues 780 vs 1013) : attente (40 par variante). Concurrents, 9 Shorts des 12-24/25 : pas de signal net.
+  Production 7 j : chat 69 pub/16 res/29 jetes (25 % jetes) vs transcript 26/3/63 (68 %) ; Rainbow Six 27/0/4.
+- IRL : coherence 3/4 (1 debut confus, "Why the fuck? What? Chat BBT"). 4 publies/24 h (limite respectee), HasanAbi 2 de suite max.
+  Tests v2 : no_emotion A 9 / B 6, no_chat A 13 / B 2 : attente. Concurrents, 18 Shorts vus des 12-24/25 : haut = Kai Cenat et sa
+  Lambo (10.5x, 30 s), bas = discussions assises de Hasan (0.2-0.3x, 66-73 s) : confirme. Just Chatting 24/10/63 (65 % jetes).
+- Debit : PC en veille de 00:21 a ~22:08, 5 VOD rendues/24 h, 67 jobs jetes file pleine : jour non mesurable, pas de palier Gemini.
+  Depuis le reveil : Instagram 5/5, Facebook 5/5, 0 "BLOQUES EN TRAITEMENT", 0 copyright dans le log. Guide concurrents le 12-30.
+
 ### 2026-12-27 (proprietaire) - garde-fou contre les envois en trop, envois coupes detectes
 
 - Avant chaque envoi, l'app lit les Shorts reellement en ligne sur la chaine (1 unite d'API) : ceux qu'elle ne
@@ -643,26 +654,11 @@ ones, and moves them to the entries.
   Shorts par streamer dans la reserve, les autres streamers passent devant.
 - A verifier a chaque routine : aucun "[echec upload] ... WinError", 4 envois IRL max par 24 h, 2 de suite max.
 
-### 2026-12-21 (proprietaire) - qualite d'abord : YouTube en 1440p, Instagram en original
-
-- Le proprietaire trouve les Shorts flous sur YouTube et prefere un Reel non publie a un Reel degrade.
-- YouTube : chaque Short est envoye en 1440x2560 (copie agrandie, CRF 16) : YouTube encode alors en VP9/AV1
-  avec plus de debit, plus net meme vu en 1080p. Le fichier local reste en 1080p pour les autres apps.
-- Instagram : retour au fichier original seul (1080p60), 2 essais ; plus de 720p/540p. ~70 % d'echecs
-  ProcessingFailedError attendus (limite ~33 s d'Instagram) : accepte par le proprietaire, ne pas le signaler
-  comme un probleme.
-- Hashtags par app (les plus utilises) : Instagram et Facebook "#reels #gaming #twitch #viral #fyp", TikTok
-  "#fyp #foryou #gaming #twitch #viral".
-
-### 2026-12-21 (proprietaire) - Instagram : envoi en 720p30 d'emblee
-
-- Test sur 10 Shorts de la reserve : Instagram abandonne un envoi qu'il n'a pas traite en ~33 s
-  (ProcessingFailedError), quelle que soit la duree. Originaux 1080p60 : 7 echecs sur 10 ; copies 720p30 :
-  1 sur 10, qui passe au 2e essai. Desormais : 720p30, 2e essai 720p30 dans un nouveau conteneur, 3e en
-  540p30. Les echecs [instagram] doivent tomber pres de 0.
-
 ### earlier (2026-10-23 to 2026-12-21)
 
+- 12-21 (proprietaire) : YouTube envoye en 1440x2560 (copie agrandie, CRF 16), fichier local en 1080p ; Instagram abandonne un envoi non
+  traite en ~33 s (1080p60 : 7 echecs sur 10, 720p30 : 1 sur 10), 720p30 depuis le 12-23 ; hashtags par app (Instagram et Facebook
+  "#reels #gaming #twitch #viral #fyp", TikTok "#fyp #foryou #gaming #twitch #viral").
 - 12-21 : tests IRL relances en v2 sur Peak Live Moments (20 publies, mediane a 3 j ~1140 vues) ; 7 VOD/24h (veille du PC, 503 Google).
 - 12-19 (proprietaire) : limite de 4 Shorts IRL par 24 h glissantes respectee (RollingQuota probe=False, 8 publies le 12-18).
 - 12-19 : aucun changement ; 11 VOD/24h, 207 VOD ecartees par le filtre de reserve (reserves pleines) : dans ce cas monter Gemini n'apporte rien.
