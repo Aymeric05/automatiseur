@@ -544,6 +544,14 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-27 (proprietaire) - avertissement verifie, 5 Shorts bloques supprimes
+
+- Page des avertissements de LiveActions! : 1 sur 3, recu le 2026-10-18, demande faite par Caedrel lui-meme
+  (4 videos), expire dans 20 jours (~2027-01-16) si la formation "Ecole du droit d'auteur" est suivie. Peak Live
+  Moments : aucun avertissement.
+- 5 Shorts de Jynxzi du 12-24 (coupures reseau) restes "processing" 3 jours, duree nulle, 0 vue : supprimes a la
+  demande du proprietaire et retires de published_shorts.json. Pas des retraits de YouTube.
+
 ### 2026-12-27 - aucun changement ; app repartie depuis 1 h seulement
 
 - Gaming : memes Shorts rendus que le 12-26 (coherence 3/4, 1 fin sur "What is that?"). 6 publies/24 h. gaming_short_no_intro_v1 :
