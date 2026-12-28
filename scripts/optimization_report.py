@@ -135,14 +135,15 @@ for theme in ("gaming", "irl"):
           + ", ".join([s["video_id"] for s in reversed(ranked[-20:]) if s["video_id"] not in studied][:5])
           + " | bottom 5 not yet watched: " + ", ".join([s["video_id"] for s in ranked[:20] if s["video_id"] not in studied][:5]))
 
-log = Path(OUTPUT / "monitor.log")
-lines = log.read_text(encoding="utf-8", errors="replace").splitlines()[-3000:] if log.exists() else []
+# start_monitor.cmd starts a new monitor.log past 10 MB: the lines before it are in monitor.old.log.
+lines = [line for name in ("monitor.old.log", "monitor.log") if (OUTPUT / name).exists()
+         for line in (OUTPUT / name).read_text(encoding="utf-8", errors="replace").splitlines()][-3000:]
 errors = Counter(re.sub(r"\d+", "#", line)[:70] for line in lines if re.search(r"Erreur|Traceback|echec|Exception", line))
 print("\n## log (last 3000 lines): top errors")
 for text, count in errors.most_common(6):
     print(f"{count}x {text}")
 published = sum("Publication VOD" in line and "[publie]" in line for line in lines)
-pipelines = Counter(line.split(":")[-1].strip()[:20] for line in lines if line.startswith("Pipeline VOD"))
+pipelines = Counter(re.findall(r"Pipeline VOD \S+ : (\w+)", "\n".join(lines)))
 print(f"uploads ok: {published}; pipelines: {dict(pipelines)}")
 funnels = [line.split("entonnoir : ")[1].split(";")[0].rstrip(")") for line in lines if "entonnoir : " in line]
 print("moments kept per step, last VODs:", " | ".join(funnels[-8:]) or "none yet")

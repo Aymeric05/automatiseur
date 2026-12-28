@@ -273,6 +273,24 @@ class PublishNextTests(unittest.TestCase):
         self.assertEqual(list(self.tmp.glob("cut_*_short.mp4")), [])
         self.assertIn("0.0-5.0", json.loads(manifest.read_text(encoding="utf-8"))["youtube_uploads"])
 
+    def test_a_moment_made_from_two_parts_of_a_live_is_published_once(self):
+        """2026-12-28: "2970371021p1" and "...p3" covered the same stretch, the same moments went out twice."""
+        self._vod("777p1", [80])  # 0-20 s
+        self._vod("777p3", [90])  # the same moment, better
+        self._vod("888p1", [70])  # another live: the same times mean nothing
+        uploader = VODShortsUploader(self.tmp, uploader=self._upload)
+        same, later = {"start": 2, "end": 25, "gemini_score": 99}, {"start": 100, "end": 130, "gemini_score": 99}
+        self.assertFalse(uploader.would_enter_reserve(same, "someone", "777p4", 2))  # in the reserve
+        while uploader.publish_next():
+            pass
+        self.assertEqual(self.uploaded, ["777p3 90", "888p1 70"])
+        self.assertEqual(list(self.tmp.glob("777p1_*_short.mp4")), [])
+        self.assertFalse(uploader.would_enter_reserve(same, "someone", "777p4", 2))  # published
+        self.assertTrue(uploader.would_enter_reserve(later, "someone", "777p4", 2))
+        self._vod("777p5", [95])  # rendered meanwhile by another worker
+        self.assertIsNone(uploader.publish_next())
+        self.assertEqual(len(self.uploaded), 2)
+
     def test_below_the_top_30_nothing_is_kept_nor_rendered(self):
         from twitch_auto_clipper import shorts_upload
 

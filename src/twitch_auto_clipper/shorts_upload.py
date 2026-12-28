@@ -12,6 +12,7 @@ from typing import Any, Callable, NamedTuple
 
 from . import launch_event
 from .daily_quota import RollingQuota
+from .highlights import _overlap_ratio
 from .competitors import load_competitor_shorts
 from .performance import PerformanceModel, external_points, features
 from .shorts_metadata import ShortMetadata
@@ -42,6 +43,9 @@ REFERENCE_DAILY_UPLOADS = 10
 # Only the best of a real choice goes out: below this many ready Shorts, wait for more
 # (an unused upload slot is not lost: it stays free until used).
 RESERVE_MIN_TO_PUBLISH = 5
+# Two parts of one live ("<vod id>p<n>") can cover the same stretch: Shorts of different parts
+# sharing more than this of the shorter one are the same moment, published once.
+MAX_PART_OVERLAP = 0.3
 MIN_PUBLISHED_SECONDS = 15.0  # shorter, nobody understands the situation
 RESERVE_MAX_AGE = timedelta(days=14)  # older Shorts leave the reserve
 # A Short with muted swear words must be clearly better to beat a clean one.
@@ -60,6 +64,15 @@ STANDOUT_FACTOR = 2
 FAVORED_SCORE_BONUS = 15  # added to the Gemini score (0-100) of favored streamers' Shorts
 # The biggest streamers of the list win at a similar quality: (rank at most, bonus).
 RANK_BONUSES = ((5, 10), (15, 5))
+
+
+def _made_in_another_part(vod_id: str, start: float, end: float, others: list[tuple[str, float, float]]) -> bool:
+    """Whether one of ``others`` (vod id, start, end) is this moment, made from another part of the same live."""
+    return any(
+        other_id != vod_id and other_id.split("p")[0] == vod_id.split("p")[0]
+        and _overlap_ratio({"start": start, "end": end}, {"start": low, "end": high}) > MAX_PART_OVERLAP
+        for other_id, low, high in others
+    )
 
 
 @dataclass(frozen=True)
@@ -178,6 +191,7 @@ class VODShortsUploader:
         # The owner's lists (top and favored streamers): never blacklisted automatically.
         self.protected_streamers = frozenset(login.lower() for login in protected_streamers)
         self._statistics_retry_at: datetime | None = None
+        self._published_spans: list[tuple[str, float, float]] = []  # (vod id, start, end), see _ready_shorts
         # Comparative scores of the reserve (see _arbitrate); None: per-live Gemini scores only.
         self._arbiter = arbiter
         self.arbitration_path = output_dir / f"{prefix}reserve_ranking.json"
@@ -329,7 +343,7 @@ class VODShortsUploader:
         result, or None when no upload was due or no Short is ready.
         """
         ready = self._ready_shorts()
-        ready = self._ranked(ready)
+        ready = self._without_repeats(self._ranked(ready))
         for item in ready[self.reserve_size:]:
             if not item.shared:  # the other channel may still publish it
                 self._delete_local(item.short.output_path)  # below the top 30: never kept
@@ -361,6 +375,17 @@ class VODShortsUploader:
             seen[item.login] = seen.get(item.login, 0) + 1
             places.append((item.failed, seen[item.login] > MAX_PER_STREAMER))
         return [item for _, item in sorted(zip(places, ranked), key=lambda pair: pair[0])]
+
+    def _without_repeats(self, ranked: list[_ReadyShort]) -> list[_ReadyShort]:
+        """The ranked reserve, a moment made from two parts of a live kept once (its best Short)."""
+        kept: list[_ReadyShort] = []
+        for item in ranked:
+            spans = [(other.vod_id, other.short.start, other.short.end) for other in kept]
+            if not _made_in_another_part(item.vod_id, item.short.start, item.short.end, spans):
+                kept.append(item)
+            elif not item.shared:
+                self._delete_local(item.short.output_path)
+        return kept
 
     def _repeated_streamer(self) -> str | None:
         """The streamer of PeakMoments' last ``MAX_IN_A_ROW`` Shorts, if the same: someone else goes next."""
@@ -472,14 +497,18 @@ class VODShortsUploader:
         if ahead >= self.render_rank:
             return False
         ready = self._ready_shorts()
+        start, end = float(moment.get("start") or 0), float(moment.get("end") or 0)
+        spans = [(item.vod_id, item.short.start, item.short.end) for item in ready]
+        if _made_in_another_part(vod_id, start, end, spans + self._published_spans):
+            return False
         if len(ready) + ahead < self.render_rank:
             return True
         candidate = _ReadyShort(
             vod_id=vod_id, login=login.lower(), peak_viewers=0, failed=False, muted=False,
             short=VODShortResult(
                 vod_id=vod_id, candidate_id="new", source_path="", output_path=Path(),
-                start=float(moment.get("start") or 0), end=float(moment.get("end") or 0),
-                clip_budget=clip_budget, gemini_score=float(moment.get("gemini_score") or 0),
+                start=start, end=end, clip_budget=clip_budget,
+                gemini_score=float(moment.get("gemini_score") or 0),
                 gemini_justification=None, status="already_exists",
                 source=str(moment.get("source") or "transcript"), emotion=moment.get("emotion"),
                 cold_open=moment.get("peak") is not None,
@@ -558,6 +587,7 @@ class VODShortsUploader:
         blocked = load_top_streamers(self.blocked_streamers_path) if self.blocked_streamers_path else frozenset()
         kept_by_gaming = None  # GTA 6 launch week: LiveActions!' reserve (read once, when needed)
         ready = []
+        spans: list[tuple[str, float, float]] = []  # every published moment, whatever the channel
         for manifest_path in self.output_dir.glob("*_processing.json"):
             try:
                 manifest = self._load_manifest(manifest_path)
@@ -585,6 +615,8 @@ class VODShortsUploader:
                 for key, record in generated.items() if isinstance(record, dict)
             }
             published = {moment(key) for key in uploads if key in renders}
+            for key in uploads.keys() & renders.keys():
+                spans.append((vod_id, float(generated[key].get("start") or 0), float(generated[key].get("end") or 0)))
             newest: dict[tuple[Any, Any], str] = {}
             for key, path in renders.items():
                 if key not in uploads and path.is_file():
@@ -658,7 +690,14 @@ class VODShortsUploader:
                     game=str(manifest.get("game_name") or ""),
                     shared=launch_event.also_for_irl(record, manifest.get("game_name"), self._clock()),
                 ))
-        return ready
+        self._published_spans = spans
+        fresh = []
+        for item in ready:
+            if not _made_in_another_part(item.vod_id, item.short.start, item.short.end, spans):
+                fresh.append(item)
+            elif not item.shared:
+                self._delete_local(item.short.output_path)
+        return fresh
 
     def refresh_statistics(self) -> str | None:
         """Every few hours, read the views of the Shorts published in the last 30 days.
