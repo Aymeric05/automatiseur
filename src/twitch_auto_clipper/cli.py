@@ -23,7 +23,7 @@ from .chat_activity import ChatActivityError, add_chat_messages, add_chat_signal
 from .competitors import refresh_competitors
 from .focus import GAMING_CHANNEL, IRL_CHANNEL, find_focus, scene_cuts, still_share
 from .speakers import media_speech
-from . import facebook, instagram, launch_event, tiktok
+from . import buffer_app, facebook, instagram, launch_event, tiktok
 from .onscreen import blur_profane_text
 from .transcription import transcribe_video
 from .trimming import trim_moments
@@ -790,12 +790,9 @@ def main() -> int:
                     ) if channel_id else None,
                 )
 
-            tiktok_token = args.youtube_token.with_name(TIKTOK_TOKEN_NAME)
-
-            def send_to_tiktok(path: Path, caption: str) -> None:
-                """Published publicly once TikTok has audited the app (never as a draft, see tiktok.py)."""
-                token = tiktok.access_token(os.environ["TIKTOK_CLIENT_KEY"], os.environ["TIKTOK_CLIENT_SECRET"], tiktok_token)
-                tiktok.publish(path, token, caption)
+            def send_to_buffer(path: Path, caption: str) -> None:
+                """TikTok refused the app's own access (2026-12-17): Buffer publishes for it."""
+                buffer_app.publish(path, os.environ["BUFFER_API_KEY"], caption)
 
             def send_to_instagram(path: Path, caption: str) -> None:
                 instagram.publish_reel(path, os.environ["INSTAGRAM_ACCESS_TOKEN"], os.environ["INSTAGRAM_USER_ID"], caption)
@@ -810,7 +807,7 @@ def main() -> int:
                     ("instagram", send_to_instagram, bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN"))),
                     ("facebook", send_to_facebook,
                      bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN") and os.environ.get("FACEBOOK_PAGE_ID"))),
-                    ("tiktok", send_to_tiktok, bool(os.environ.get("TIKTOK_CLIENT_KEY")) and tiktok_token.exists()),
+                    ("tiktok", send_to_buffer, bool(os.environ.get("BUFFER_API_KEY"))),
                 ) if ready
             }
 

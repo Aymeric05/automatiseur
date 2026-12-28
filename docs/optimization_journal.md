@@ -544,6 +544,12 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-28 (proprietaire) - TikTok par Buffer
+
+- TikTok a refuse l'acces direct de l'app le 2026-12-17 (usage personnel non accepte). Les Shorts gaming
+  passeront par l'API de Buffer (buffer_app.py), 4 par jour maximum, des que BUFFER_API_KEY est dans .env ;
+  sans la cle, TikTok est ignore. L'ancienne erreur "unaudited_client..." ne doit plus apparaitre ensuite.
+
 ### 2026-12-28 - aucun changement ; PC allume ~2 h 30 sur 24 h
 
 - Gaming : coherence 3/4 (la fin sur "What is that?" est le meme Short que les 12-26 et 12-27). 5 publies/24 h. gaming_short_no_intro_v1 :
