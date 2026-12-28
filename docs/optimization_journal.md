@@ -54,6 +54,8 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents (2026-12-29, titres de 21 Shorts du 12-22 au 12-26) : Wordle CaseOh en haut (4.4-4.5x) et en bas (0.68x), bas = discussion hors jeu (voiture, steak,
+  0.39-0.47x). Production 7 j : chat 76 pub/26 res/44 jetes (30 % jetes) vs transcript 26/3/70 (71 %), confirme depuis le 12-23.
 - Production (2026-12-27, journal du 12-15 au 12-27) : le controle d'image figee (MAX_STILL_SHARE 0.5) ecarte 52 % des moments
   Rainbow Six admis en reserve (123 -> 59, 23 VOD) et 56 % des moments Chess (59 -> 26, 12 VOD), tous de Jynxzi ; WoW 14 % (92 -> 79).
   Ses Shorts publies en decembre font comme les autres (mediane 1007 vues contre 842, > 2000 : 6 % contre 10 %) : rien ne
@@ -271,6 +273,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- Concurrents (2026-12-29, titres de 45 Shorts du 12-22 au 12-26) : hauts = Asmongold (15-26x) et Kai Cenat et sa Lambo (12x), bas = Asmongold (0.3-0.5x) et invites assis de
+  Hasan (0.16-0.37x). Production 7 j : Just Chatting 28/9/70 (65 % jetes), emotion 3/2/11, chat 2/2/12.
 - Concurrents (2026-12-26, 45 Shorts du 12-20 au 12-25) : Asmongold qui commente une image en haut (3-24x) ET en bas (0.29-0.46x),
   meme cadrage sur les miniatures : ce format ne separe rien. Bas = Hasan politique (0.12-0.37x), confirme. Production 7 j :
   Just Chatting 24 pub/11 res/68 jetes (66 % jetes) ; emotion 3/1/11, chat 2/1/11 : va dans le sens des deux tests en cours.
@@ -473,14 +477,16 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-29 | Fix (shorts_upload._made_in_another_part) : un moment fait depuis deux parties d'un meme live est rendu et publie une seule fois | plus de Shorts en double (32 paires en ligne), rendus economises | paires de Shorts de parties differentes se recouvrant a plus de 30 % | pending |
+| 2026-12-29 | Fix (trimming.LINKING_WORDS + "Yeah") : un debut sur "Yeah, ..." remonte d'une phrase | moins de debuts sur une reponse (irl 12-11, 12-23, 12-26, 12-28) | coherence du rapport | pending |
 | 2026-12-18 | MAX_QUEUED_JOBS 30 -> 40 (palier 3 de remontee Gemini) | plus de VOD gardees en file (60 jetees file pleine le 12-17), cles 3/4 utilisees (7/6 requetes) | VOD rendues/24h, requetes par cle, heure de saturation (reculer si avant le soir), renvois quota | pending |
 | 2026-12-17 | VOD_WORKERS 3 -> 4 (palier 2 de remontee Gemini) | plus de VOD rendues/24h, cles 3/4 mieux utilisees (le 12-16 : 23 VOD, ~156 requetes, cles 3/4 ouvertes a 23 h UTC) | VOD rendues/24h, requetes par cle, heure de saturation, file, charge du PC | **ok** (2026-12-18 : 27 VOD/24h, 0 renvoi) - garde |
 | 2026-12-23 | Fix (__main__.py) : un plantage Python sort en code 3, que start_monitor.cmd redemarre (avant : code 1, arret definitif) | l'app repart seule apres un MemoryError | "App arretee (code 3)" dans monitor.log | pending |
 | 2026-12-22 | A/B gaming_short_no_intro_v1 : sans cold open et 15-30 s (cold_open false, ideal_seconds, trim_rules) | plus de Shorts > 2000 vues (24 % sans cold open contre 9 %) | part > 2000 vues et views_3d of B vs A (PAS la retention : un Short plus court est mecaniquement plus regarde) | pending |
 | 2026-12-15 | A/B gaming_no_text_screen_v1 : pas de lecture/commentaire de texte a l'ecran (patch notes, annonce, post, chat) (selection_rules) | perf/retention meilleures (concurrents : ecrans de texte 0.11-0.54x) | retention_pct, perf of B vs A | **not better** (2026-12-22, A 26 / B 31 : vues 974 vs 1044, retention 49 vs 56), removed |
-| 2026-12-21 | A/B irl_no_chat_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par le chat seul non rendus (b: skip_chat) | perf meilleure (appris source=chat -0.5) | retention_pct, perf of B vs A | pending |
+| 2026-12-21 | A/B irl_no_chat_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par le chat seul non rendus (b: skip_chat) | perf meilleure (appris source=chat -0.5) | retention_pct, perf of B vs A | **en pause** (2026-12-29, mediane a 3 j de 4 vues ; reprendre au-dessus de 100) |
 | 2026-12-13 | TOP_STREAMER_CLIP_BUDGET 25 -> 30 (palier 1 de remontee Gemini) | plus de candidats par VOD de streamer top ; Gemini tres sous la cible (cle 1 ~64 requetes, k2 3, k3 1 le 12-12) | VOD rendues/24h, requetes par cle, heure de saturation, file | pending |
-| 2026-12-21 | A/B irl_no_emotion_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion) | perf/retention meilleures (appris emotion=crying -0.6) | retention_pct, perf of B vs A | pending |
+| 2026-12-21 | A/B irl_no_emotion_v2 (relance de v1, en pause depuis le 12-15) : moments reperes par l'emotion vocale seule non rendus (b: skip_emotion) | perf/retention meilleures (appris emotion=crying -0.6) | retention_pct, perf of B vs A | **en pause** (2026-12-29, mediane a 3 j de 4 vues ; reprendre au-dessus de 100) |
 | 2026-12-11 | LiveActions! after the owner's analysis request (own published Shorts 11-02/12-03, GTA left out, views at 3 days): ideal 25-45 s instead of 45-90 (25-30 s median 3354 and 81% retention, 60 s+ median 641 and 41%), the 25 s floor removed and gaming_full_scene_v1 (55-90 s) stopped; chat-spotted moments +10 in the reserve ranking (4 of the 5 biggest hits); voice-emotion moments no longer rendered (median 628, no hit); hooks always statements (question hooks: 8, no hit). Do not lengthen game Shorts again on competitors' numbers: they are single-streamer channels with loyal audiences | more LiveActions! hits (views_3d mean, Shorts over 3000) | views_3d median and mean, retention, length of published Shorts, chat share | pending |
 | 2026-12-11 | MAX_QUEUED_JOBS 40 -> 30 (recul) : cles Gemini toutes saturees de plus en plus tot (12-08 23:23, 12-09 20:34, 12-10 12:43 heure locale), VOD renvoyees au lendemain | quota reparti sur la journee, file en attente Gemini qui ne grossit plus | heure de saturation, VOD rendues/24h, renvois quota | pending |
 | 2026-12-11 | Fix (trimming.LINKING_WORDS + "Also") : un debut sur "Also, ..." remonte d'une phrase | moins de debuts en plein sujet (irl 12-11) | coherence du rapport | pending |
@@ -543,6 +549,16 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-29 - moments publies deux fois (corrige) ; tests IRL en pause
+
+- Gaming : 32 paires de Shorts en ligne montrent le meme moment (2 chaines, depuis le 11-23), dont 2 le 12-28 (Jynxzi dame, Sodapoppin or). Cause : apres une
+  veille du PC, une partie de live est recalee sur la VOD entiere (_fit_window) et refait les moments des autres parties. Corrige (shorts_upload) :
+  jamais rendu ni publie deux fois ; verifie au redemarrage (2 doublons retires de la reserve). Test short_no_intro : A 7, B 13 (vues 614 vs 1025) : attente de 40.
+- IRL : vues a 3 j effondrees, mediane 1179 (19 Shorts du 12-17 au 12-20) puis 4 (19 depuis le 12-21, jour de la rafale) ; cause non prouvee. Mediane < 100 :
+  tests v2 en pause (regle du 12-15). Coherence 2/4 (VOD de Maya) ; 4e debut sur "Yeah" depuis le 12-11 : ajoute aux mots de liaison. 4 publies/24 h, 2 de suite max.
+- Debit : PC allume ~9 h (00 h-01 h, 16 h 27 et apres), 27 VOD rendues, file 3, cles 1/2/3 fermees a 17:45/20:15/23:43, cle 4 ouverte, 9 attentes Gemini (503) : pas de
+  palier. Instagram 12/12, Facebook 12/12, 0 copyright, 0 bloque. TikTok 0/12 : BUFFER_API_KEY absente de .env. Le rapport lit aussi monitor.old.log. Guide le 12-30.
 
 ### 2026-12-28 (proprietaire) - TikTok par Buffer
 
@@ -611,57 +627,17 @@ ones, and moves them to the entries.
   non etablie, retour sans relance a 00:53. 4 VOD/24h, 83 jobs jetes file pleine : jour non mesurable, pas de palier Gemini. Les envois
   echoues restent en reserve. Depuis le 12-23 21 h : Instagram 7/7, Facebook 5/7 (2 coupures), 0 copyright dans le log.
 
-### 2026-12-23 (proprietaire) - Instagram de nouveau en 720p30
+### earlier (2026-10-23 to 2026-12-23)
 
-- Le proprietaire accepte le 720p (remplace "original seul" du 12-21) : 720p30, 3 essais. Les refus
-  ProcessingFailedError doivent redevenir rares : les signaler de nouveau s'ils depassent ~10 %.
-
-### 2026-12-23 - app tombee sur un manque de memoire (corrige) ; guide hebdo refait
-
-- Gaming : coherence 4/4 acceptable. Guide refait (56 Shorts depuis le 12-12) : hauts = evenement vu en jeu, bas = annonces WoW
-  et Wordle. Faux concurrent retire (coiffeuse, 36 Shorts/36). gaming_short_no_intro_v1 : 0 mesure ; pas de 2e test, pour ne pas le brouiller.
-- IRL : coherence 2/4 nette, 1 debut en pleine reponse ("Yeah, I'd be climbing"), 1 fin sans chute (micro) : cas isoles, pas de fix.
-  0 publication depuis 11:40 le 12-22 (limite de 4/24 h deja depassee par la rafale), a verifier au retour. Tests v2 : B a 0 mesure.
-- App arretee le 12-22 a 23:55 (MemoryError, PC charge) sans redemarrer : un plantage Python sort en code 1, que
-  start_monitor.cmd prend pour un arret voulu. Sort maintenant en code 3 (redemarrage) ; fermer la fenetre arrete toujours l'app.
-- 22 VOD/24h, file 3 ; renvois Gemini du 12-22 surtout en 503 (13 h), 12-21 soir par quota : pas de palier. Le 12-22 :
-  Instagram 6 publies / 7 ProcessingFailedError (accepte), Facebook 13/13, 0 WinError apres 11:40, 0 copyright dans le log.
-
-### 2026-12-22 (proprietaire) - test gaming_short_no_intro_v1 lance
-
-- OK du proprietaire pour les Shorts courts sans cold open sur LiveActions! ; il refuse le format "Top 5", la
-  specialisation (echecs) et la baisse de xQc / LIRIK : ne plus les proposer.
-- Verdict a partir de 40 Shorts mesures a 3 jours par variante, sur la part > 2000 vues et views_3d. Les deux
-  changements sont testes ensemble : le resultat ne dira pas lequel compte le plus.
-- Corrige : experiments.for_vod ajoutait ideal_seconds a la plage par defaut (4 valeurs, plantage du trim) ; seules
-  les listes *_rules s'ajoutent.
-
-### 2026-12-22 (proprietaire) - etude approfondie de la concurrence (rien de change, propositions au proprietaire)
-
-- Cold open, LiveActions! 11-05 au 12-19, n=415 : sans = 24 % de Shorts > 2000 vues, retention 62 ; avec = 9 %,
-  retention 51. Meme sens a duree, source et streamer comparables (permutation stratifiee p=0.02 sur > 2000 vues ;
-  p=0.24 sur les vues en general). Observationnel : a confirmer par un A/B gaming_cold_open_v1.
-- gaming_no_text_screen_v1 : A 26 / B 31 mesures, B moins bon (vues 974 vs 1044, retention 49 vs 56).
-- Jeunes chaines de clips (< 5 mois, echantillon par date, n=27) : mediane des medianes 1230 ; nous ~1000.
-- Premove Clips (nee 2026-09-28, 23 k abos, 11/jour) : mediane 337 k sur ses 37 derniers, un seul theme (echecs :
-  Jynxzi, Levy), 10-20 s, echiquier redessine avec fleches, titre = la question du coup.
-- "Top 5" d'un streamer (vault_clips_3000, drleek, Online.Clipzzz, Streamer_clips) : gros pics (100 k a 3 M) mais
-  tres irregulier (44 a 781 k sur une meme chaine).
-
-### 2026-12-22 (proprietaire) - envois en trop (bug 1440p) et HasanAbi 18 fois de suite
-
-- Bug du 21/12 16:38 au 22/12 11:40 : la copie 1440p restait ouverte, Windows refusait de la supprimer, et
-  des Shorts deja en ligne etaient notes "[echec upload] ... WinError 32". Non comptes dans les limites :
-  LiveActions! et Peak Live Moments ont publie trop (39 Shorts retrouves en ligne, aucun doublon). Corrige ;
-  les 39 sont enregistres avec leur vraie heure. Ils n'ont pas ete envoyes sur Instagram / Facebook.
-  Leurs vues sont faussees par la rafale : ne pas en tirer de verdict (tests A/B compris).
-- Le proprietaire ne veut plus de series du meme streamer sur Peak Live Moments (remplace "HasanAbi NE PAS
-  limiter" du 12-15) : au plus 2 Shorts de suite du meme streamer (sinon la chaine attend), et au-dela de 3
-  Shorts par streamer dans la reserve, les autres streamers passent devant.
-- A verifier a chaque routine : aucun "[echec upload] ... WinError", 4 envois IRL max par 24 h, 2 de suite max.
-
-### earlier (2026-10-23 to 2026-12-21)
-
+- 12-23 (proprietaire) : Instagram en 720p30, 3 essais ; signaler les ProcessingFailedError au-dela de ~10 %.
+- 12-23 : MemoryError sans redemarrage corrige (code 3) ; guide hebdo refait ; coiffeuse retiree des concurrents.
+- 12-22 (proprietaire) : gaming_short_no_intro_v1 lance. Verdict a 40 Shorts mesures a 3 jours par variante, sur la part > 2000 vues et
+  views_3d (pas la retention). Refuses, ne plus proposer : format "Top 5", specialisation (echecs), baisse de xQc / LIRIK.
+- 12-22 (proprietaire) : etude concurrence. Cold open LiveActions!, n=415 : sans = 24 % de Shorts > 2000 vues, avec = 9 % (observationnel).
+  Premove Clips (un seul theme, echecs, 10-20 s) : mediane 337 k ; "Top 5" : gros pics, tres irregulier.
+- 12-22 (proprietaire) : bug 1440p (WinError 32) du 12-21 16:38 au 12-22 11:40, 39 Shorts en trop en ligne, vues faussees par la rafale.
+  Peak Live Moments : 2 Shorts de suite max du meme streamer, 3 par streamer dans la reserve. A verifier a chaque routine :
+  aucun "[echec upload] ... WinError", 4 envois IRL max par 24 h, 2 de suite max.
 - 12-21 (proprietaire) : YouTube envoye en 1440x2560 (copie agrandie, CRF 16), fichier local en 1080p ; Instagram abandonne un envoi non
   traite en ~33 s (1080p60 : 7 echecs sur 10, 720p30 : 1 sur 10), 720p30 depuis le 12-23 ; hashtags par app (Instagram et Facebook
   "#reels #gaming #twitch #viral #fyp", TikTok "#fyp #foryou #gaming #twitch #viral").
