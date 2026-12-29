@@ -121,6 +121,10 @@ class TrimPromptTests(unittest.TestCase):
         # Nor on "Yeah" (PeakMoments 2026-12-28: "Yeah, he does too...").
         sentences[3]["text"] = "Yeah, he does too."
         self.assertEqual(snap_ends([{"start": 31.0, "end": 57.0}], sentences)[0]["start"], 20.0)
+        # Nor on the sentence before when it is linked too (PeakMoments 2026-12-29: "And I was like, okay").
+        linked = [dict(s) for s in sentences]
+        linked[2]["text"] = "And I was like, okay, okay."
+        self.assertEqual(snap_ends([{"start": 31.0, "end": 57.0}], linked)[0]["start"], linked[1]["start"])
         # Not when the sentence before would make the Short too long.
         answer = json.dumps({"moments": [{"id": "m1", "start": 30, "end": 88, "complete": True}]})
         self.assertEqual(parse_trims(answer, [{"start": 30.0, "end": 40.0}], sentences)[0]["start"], 30.0)

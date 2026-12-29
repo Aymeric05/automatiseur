@@ -18,6 +18,7 @@ WINDOW_SECONDS = 45.0  # sentences shown before and after each moment (enough to
 MIN_SECONDS = 15.0
 MAX_SECONDS = 58.0  # a Short stays under a minute, cold open included
 LINKING_WORDS = {"And", "But", "So", "Because", "Cause", "Or", "Then", "Well", "Also", "Yeah"}  # a sentence opening on one continues
+MAX_SENTENCES_BACK = 3
 # A Short whose last words end on one of these (no final punctuation) stops mid-sentence.
 # Openings of a quiz question asked without "?" (trivia streams: "Name a classic ballpark food").
 QUIZ_PROMPTS = ("name a ", "name an ", "name the ", "name one ", "guess ")
@@ -121,20 +122,24 @@ def _enclosing_start(value: float, sentences: list[dict[str, Any]]) -> float:
 
 
 def _settled_start(start: float, end: float, sentences: list[dict[str, Any]], max_seconds: float) -> float:
-    """``start`` pulled back one sentence when it opens on a fragment of the one before.
+    """``start`` pulled back while it opens on a fragment of the sentence before (3 sentences at most).
 
     "when the deal is done you see your cat..." (gaming 2026-11-16) and "And that's how little
     you know about me..." (irl 2026-11-20) began mid-subject, "Well, it's not white room torture
     if..." (irl 2026-12-03) and "Yeah, he does too..." (irl 2026-12-28) on a reply: a sentence in lowercase or opened
-    by a linking word continues the previous one, which sets up what the Short is about.
+    by a linking word continues the previous one, which sets up what the Short is about. That one
+    may be linked too ("So I went to the doctor" back to "And I was like, okay", irl 2026-12-29).
     """
     for index, sentence in enumerate(sentences):
         if abs(sentence["start"] - start) <= 0.05:
-            text = str(sentence.get("text", "")).lstrip()
-            if index and (text[:1].islower() or text.split(" ", 1)[0].strip(",") in LINKING_WORDS):
-                earlier = float(sentences[index - 1]["start"])
-                if end - earlier <= max_seconds:
-                    return earlier
+            for back in range(index, max(index - MAX_SENTENCES_BACK, 0), -1):
+                text = str(sentences[back].get("text", "")).lstrip()
+                if not (text[:1].islower() or text.split(" ", 1)[0].strip(",") in LINKING_WORDS):
+                    break
+                earlier = float(sentences[back - 1]["start"])
+                if end - earlier > max_seconds:
+                    break
+                start = earlier
             break
     return start
 

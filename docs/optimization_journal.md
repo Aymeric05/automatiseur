@@ -54,6 +54,9 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents (2026-12-30, 32 Shorts du 12-21 au 12-27, 3 streamers) : hauts = Wordle CaseOh (5.3-7.3x, mais aussi 0.75-0.87x) et Sodapoppin (addon "Wuber" 4.6x),
+  bas = sujets hors jeu (0.47-0.53x), message de viewer a l'ecran (0.14x). Duree 96 vs 100 s : ne separe rien. Regle anti-Wordle retiree du guide.
+  Production 7 j : chat 50 pub/24 res/43 jetes (37 % jetes) vs transcript 19/5/69 (74 %), 4e releve de suite depuis le 12-26.
 - Concurrents (2026-12-29, titres de 21 Shorts du 12-22 au 12-26) : Wordle CaseOh en haut (4.4-4.5x) et en bas (0.68x), bas = discussion hors jeu (voiture, steak,
   0.39-0.47x). Production 7 j : chat 76 pub/26 res/44 jetes (30 % jetes) vs transcript 26/3/70 (71 %), confirme depuis le 12-23.
 - Production (2026-12-27, journal du 12-15 au 12-27) : le controle d'image figee (MAX_STILL_SHARE 0.5) ecarte 52 % des moments
@@ -273,6 +276,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- Concurrents (2026-12-30, 57 Shorts du 12-21 au 12-27) : hauts = Asmongold (3-26x) et Kai Cenat sur place (3-12x, 14-30 s), bas = Asmongold (0.3-0.5x), Hasan politique
+  et invite assis (0.13-0.34x). Duree 45 vs 53 s. Production 7 j : Just Chatting 20 pub/8 res/55 jetes (66 % jetes).
 - Concurrents (2026-12-29, titres de 45 Shorts du 12-22 au 12-26) : hauts = Asmongold (15-26x) et Kai Cenat et sa Lambo (12x), bas = Asmongold (0.3-0.5x) et invites assis de
   Hasan (0.16-0.37x). Production 7 j : Just Chatting 28/9/70 (65 % jetes), emotion 3/2/11, chat 2/2/12.
 - Concurrents (2026-12-26, 45 Shorts du 12-20 au 12-25) : Asmongold qui commente une image en haut (3-24x) ET en bas (0.29-0.46x),
@@ -477,6 +482,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-30 | Fix (trimming._settled_start) : un debut remonte jusqu'a 3 phrases tant que la phrase d'avant commence aussi par un mot de liaison (avant : une seule) | moins de debuts sur "And ..." (irl 12-25, 12-28, 12-29) | coherence du rapport | pending |
 | 2026-12-29 | Fix (shorts_upload._made_in_another_part) : un moment fait depuis deux parties d'un meme live est rendu et publie une seule fois | plus de Shorts en double (32 paires en ligne), rendus economises | paires de Shorts de parties differentes se recouvrant a plus de 30 % | pending |
 | 2026-12-29 | Fix (trimming.LINKING_WORDS + "Yeah") : un debut sur "Yeah, ..." remonte d'une phrase | moins de debuts sur une reponse (irl 12-11, 12-23, 12-26, 12-28) | coherence du rapport | pending |
 | 2026-12-18 | MAX_QUEUED_JOBS 30 -> 40 (palier 3 de remontee Gemini) | plus de VOD gardees en file (60 jetees file pleine le 12-17), cles 3/4 utilisees (7/6 requetes) | VOD rendues/24h, requetes par cle, heure de saturation (reculer si avant le soir), renvois quota | pending |
@@ -549,6 +555,15 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2026-12-30 - debuts sur "And ..." (corrige) ; guide concurrents refait
+
+- Gaming : coherence 4/4. 13 publies/24 h (5 Valkyrae de suite, 58 a 760 vues a moins d'un jour). Test short_no_intro : vues a 3 j A 820 (6 mesures), B 1025 (13),
+  aucun > 2000 des deux cotes : attente de 40. 4 Shorts bloques en traitement a supprimer dans Studio : rQwhJ_XXs-s, Gfa86U_6APY, m_UmSIENt4U, w3s30ls1opg.
+- IRL : coherence 3/4 (debut sur "And I was like" : le recul s'arretait apres une phrase, elle-meme liee ; 3 cas du 12-25 au 12-29, corrige). 4 publies/24 h.
+  Vues toujours effondrees (mediane a 3 j de 1 a 19 selon le jour depuis le 12-21) : tests v2 toujours en pause.
+- Debit : 23 VOD/24 h, file 20, 22 jobs jetes ; les 4 cles fermees a 22:34 UTC (seul flash-lite reste) : cible atteinte, pas de palier. Instagram 13, Facebook 13, 0 echec ;
+  TikTok par Buffer marche (3 publies le 12-29) ; 0 copyright dans le log. Prochain guide le 2027-01-06.
 
 ### 2026-12-29 - moments publies deux fois (corrige) ; tests IRL en pause
 
