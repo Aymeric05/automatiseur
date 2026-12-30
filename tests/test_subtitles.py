@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -50,6 +51,27 @@ class SubtitleTests(unittest.TestCase):
             content = output_path.read_text(encoding="utf-8-sig")
         self.assertIn(BOUNCE + "stop.\n", content)  # alone: "next" is another sentence
         self.assertIn(BOUNCE + "next{\\alpha&HFF&} one", content)
+
+    def _shown(self, words):
+        """What is visible, and from when to when (seconds)."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "s.ass"
+            generate_ass_subtitles([{"words": [{"word": w, "start": a, "end": b} for w, a, b in words]}], path)
+            lines = [line.split(",", 9) for line in path.read_text(encoding="utf-8-sig").splitlines()
+                     if line.startswith("Dialogue")]
+        visible = lambda text: re.sub(r"\{[^}]*\}", "", text.split(r"{\alpha&HFF&}")[0]).strip()
+        return [(visible(line[9]), float(line[1][-5:]), float(line[2][-5:])) for line in lines]
+
+    def test_a_word_before_a_silence_does_not_stay_alone_on_screen(self) -> None:
+        shown = self._shown([("I'm", 1.0, 1.3), ("in", 5.0, 5.2), ("fear", 5.2, 5.6)])
+        self.assertEqual(shown[0], ("i'm", 1.0, 1.9))  # gone 0.6 s after it is said
+        self.assertEqual(shown[1][:2], ("in", 5.0))
+
+    def test_a_word_whisper_stretched_shows_when_it_is_said(self) -> None:
+        # Glued to the next word: said at its end.
+        self.assertEqual(self._shown([("I'm", 1.0, 8.0), ("in", 8.0, 8.2)])[0], ("i'm", 7.4, 8.0))
+        # Before a pause: said at its start.
+        self.assertEqual(self._shown([("no", 1.0, 4.0), ("way", 6.0, 6.2)])[0], ("no", 1.0, 2.2))
 
     def test_generate_ass_ignores_words_outside_clip(self) -> None:
         segments = [

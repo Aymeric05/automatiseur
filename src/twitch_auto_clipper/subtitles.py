@@ -13,6 +13,10 @@ BLURRED_WORD = r"{\bord0\shad0\blur18}%s{\bord9\shad3\blur0}"  # back to the sty
 # A group pops in: 60 % and blurred, 115 % after 70 ms, its size after 160 ms (libass tags).
 BOUNCE = r"{\fscx60\fscy60\blur4\t(0,70,\fscx115\fscy115\blur0)\t(70,160,\fscx100\fscy100)}"
 MAX_HOLD_SECONDS = 0.6  # a group stays at most this long after its last word
+# Whisper stretches some words over a silence ("I'm" lasting 12 s; 99 % of words last under 1.4 s):
+# longer than LONG_WORD_SECONDS, a word is brought back to WORD_SECONDS (see _shortened).
+LONG_WORD_SECONDS = 1.0
+WORD_SECONDS = 0.6
 # Fonts shipped with the app (Bangers for the hook, Poppins ExtraBold for the subtitles; both OFL).
 FONTS_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 
@@ -60,10 +64,29 @@ def _join_words(words: list[str]) -> str:
     return text
 
 
+def _shortened(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Stretched words given a normal length, where they are most likely said.
+
+    Followed at once by another word, a stretched word is said at its end (the voice was there 4 times
+    more often than at its start, 150 words checked on 2026-12-30); before a pause, at its start.
+    """
+    result = []
+    for index, word in enumerate(words):
+        start, end = word["start"], word["end"]
+        if end - start > LONG_WORD_SECONDS:
+            following = words[index + 1]["start"] if index + 1 < len(words) else None
+            if following is not None and following - end < 0.3:
+                start = end - WORD_SECONDS
+            else:
+                end = start + WORD_SECONDS
+        result.append({**word, "start": start, "end": end})
+    return result
+
+
 def _words_from_segments(
     segments: list[dict[str, Any]], clip_start: float, clip_end: float
 ) -> list[dict[str, Any]]:
-    words: list[dict[str, Any]] = []
+    spoken: list[dict[str, Any]] = []
     for segment in segments:
         for word in segment.get("words", []) or []:
             try:
@@ -72,15 +95,13 @@ def _words_from_segments(
                 text = str(word["word"]).strip()
             except (KeyError, TypeError, ValueError) as error:
                 raise SubtitleGenerationError("Mot horodate invalide dans la transcription.") from error
-            if text and end > clip_start and start < clip_end:
-                words.append(
-                    {
-                        "start": max(clip_start, start) - clip_start,
-                        "end": min(clip_end, end) - clip_start,
-                        "text": text,
-                    }
-                )
-    return words
+            if text:
+                spoken.append({"start": start, "end": end, "text": text})
+    return [
+        {"start": max(clip_start, word["start"]) - clip_start, "end": min(clip_end, word["end"]) - clip_start,
+         "text": word["text"]}
+        for word in _shortened(spoken) if word["end"] > clip_start and word["start"] < clip_end
+    ]
 
 
 def _is_emoji(char: str) -> bool:
@@ -212,10 +233,12 @@ def generate_ass_subtitles(
     if clip_end is None:
         clip_end = float("inf")
     words = _words_from_segments(segments, clip_start, clip_end)
-    # Groups of at most max_words that never run into the next sentence.
+    # Groups of at most max_words that never run into the next sentence, nor over a pause: a word
+    # followed by a silence stayed alone on screen until the next one ("i'm" on 2026-12-29).
     groups: list[list[dict[str, Any]]] = [[]]
     for word in words:
-        if len(groups[-1]) == max_words:
+        paused = groups[-1] and word["start"] - groups[-1][-1]["end"] > MAX_HOLD_SECONDS
+        if len(groups[-1]) == max_words or paused:
             groups.append([])
         groups[-1].append(word)
         if word["text"][-1] in ".!?":

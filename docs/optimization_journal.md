@@ -558,6 +558,7 @@ ones, and moves them to the entries.
 
 ### 2026-12-30 - debuts sur "And ..." (corrige) ; guide concurrents refait
 
+- Subtitles (owner report on Short IosaGtbFbEE, "i'm" alone on screen too long): two causes. A group could run over a silence, so its first word stayed until the next one; Whisper also stretches some words over silences (up to 13 s). Groups now stop at a pause over 0.6 s; a word over 1 s is cut to 0.6 s, at its end when the next word follows at once, else at its start. On up to 120 random 40 s windows: subtitles shown over 1.5 s went from 180 (longest 29.1 s) to 14 (longest 1.6 s).
 - Gaming : coherence 4/4. 13 publies/24 h (5 Valkyrae de suite, 58 a 760 vues a moins d'un jour). Test short_no_intro : vues a 3 j A 820 (6 mesures), B 1025 (13),
   aucun > 2000 des deux cotes : attente de 40. 4 Shorts bloques en traitement a supprimer dans Studio : rQwhJ_XXs-s, Gfa86U_6APY, m_UmSIENt4U, w3s30ls1opg.
 - IRL : coherence 3/4 (debut sur "And I was like" : le recul s'arretait apres une phrase, elle-meme liee ; 3 cas du 12-25 au 12-29, corrige). 4 publies/24 h.
