@@ -556,6 +556,17 @@ ones, and moves them to the entries.
 
 ## Entries
 
+### 2026-12-31 - aucun changement ; app arretee depuis le 12-30 a 19:04
+
+- APP ARRETEE : derniere ligne du log le 12-30 a 19:04:11, plus aucun processus a 00:15, PC allume et sans veille. Ni trace d'erreur, ni plantage Windows a
+  cette heure : fenetre fermee ou processus tue, sans doute a la main (non prouve). Non relancee par la routine (arret peut-etre voulu, aucun code change) ; signale au proprietaire.
+- Gaming : coherence 4/4. 7 publies/24 h. gaming_short_no_intro_v1 : vues a 3 j A 820 (6 mesures), B 1025 (13), aucun > 2000 ; un Short B du 12-28 a deja 11015 vues
+  (Jynxzi dame, 17 s) : attente de 40. Production 7 j : chat 56 pub/24 res/45 jetes (36 % jetes) vs transcript 20/4/70 (74 %), 5e releve de suite.
+- IRL : coherence 3/4 (1 debut sur une reponse, "Oh, yeah, I thought..."). Debuts "Oh/Okay" + mot de liaison : 10 Shorts sur 796 depuis le 12-10 (1 %), pas tous fautifs :
+  pas de fix. 1 publie/24 h. Vues toujours effondrees (0 a 26 a 1 j du 12-27 au 12-29) : tests v2 toujours en pause. Just Chatting 17/11/54 (66 % jetes).
+- Debit : app active ~9 h sur 24 (veille de 01:38 a 11:57, puis arret), 15 VOD, 59 jobs jetes : jour non mesurable, pas de palier. Instagram 6/7 (1 ProcessingFailedError),
+  Facebook 7/7, TikTok 4 (limite du jour), 0 copyright dans le log. Bloque en traitement, a supprimer dans Studio : SggAzDOFzJs. Concurrents : pas de donnees nouvelles, guide le 2027-01-06.
+
 ### 2026-12-30 - debuts sur "And ..." (corrige) ; guide concurrents refait
 
 - Subtitles (owner report on Short IosaGtbFbEE, "i'm" alone on screen too long): two causes. A group could run over a silence, so its first word stayed until the next one; Whisper also stretches some words over silences (up to 13 s). Groups now stop at a pause over 0.6 s; a word over 1 s is cut to 0.6 s, at its end when the next word follows at once, else at its start. On up to 120 random 40 s windows: subtitles shown over 1.5 s went from 180 (longest 29.1 s) to 14 (longest 1.6 s).
