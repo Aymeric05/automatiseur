@@ -396,6 +396,11 @@ class VODAcquisitionTests(unittest.TestCase):
         self.assertIsNone(find_downloaded_audio(directory, "vod-1"))
         (directory / "vod-1_audio.mp4").write_bytes(b"audio")
         self.assertEqual(find_downloaded_audio(directory, "vod-1"), directory / "vod-1_audio.mp4")
+        # A live part cut by the app stopping has no offset file: downloaded again.
+        (directory / "123p2_audio.m4a").write_bytes(b"cut")
+        self.assertIsNone(find_downloaded_audio(directory, "123p2"))
+        (directory / "123p2_audio.offset").write_text("7200.000", encoding="utf-8")
+        self.assertEqual(find_downloaded_audio(directory, "123p2"), directory / "123p2_audio.m4a")
 
 
 if __name__ == "__main__":

@@ -72,7 +72,10 @@ class VODMonitoringCycle:
 
 
 def find_downloaded_audio(input_dir: Path, vod_id: str) -> Path | None:
-    """Return the complete ``<vod_id>_audio.*`` file, ignoring yt-dlp temporary files."""
+    """Return the complete ``<vod_id>_audio.*`` file, ignoring yt-dlp temporary files.
+
+    A live part ("<vod id>p<n>") is complete once its ``.offset`` is written: without it, the app
+    was stopped during the download (a cut file retried 8 times on 2026-12-31)."""
     for path in sorted(input_dir.glob(f"{vod_id}_audio.*")):
         if (
             path.suffix.lower() in AUDIO_SUFFIXES
@@ -80,6 +83,7 @@ def find_downloaded_audio(input_dir: Path, vod_id: str) -> Path | None:
             and ".temp." not in path.name
             and path.is_file()
             and path.stat().st_size > 0
+            and ("p" not in vod_id or path.with_name(f"{path.stem}.offset").is_file())
         ):
             return path
     return None

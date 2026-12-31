@@ -13,6 +13,7 @@ from .candidate_clip import CandidateClipError, calculate_candidate_bounds
 from .profanity import censor, profane_intervals
 from . import music
 from .subtitles import FONTS_DIR, SubtitleGenerationError, generate_ass_subtitles, render_hook_image
+from .twitch import TwitchDownloadError, seek_input
 from .video import get_video_duration
 from .vod_highlights import VODHighlightSelectionResult
 
@@ -43,6 +44,7 @@ AUDIO_ENCODER = ("-c:a", "aac", "-b:a", "192k")
 MAX_SHORT_DURATION = 180.0
 # Reading a few seconds from Twitch and encoding them never takes this long.
 FFMPEG_TIMEOUT_SECONDS = 1800
+MIN_VIDEO_BYTES = 10_000  # an MP4 without any picture is 261 bytes
 SUCCESS_STATUSES = frozenset({"generated", "already_exists", "already_uploaded"})
 
 # A local video file, a stream URL, or a function returning one (called only
@@ -265,7 +267,8 @@ def _build_short_ffmpeg_command(
         # Read the Twitch stream at its own pace (a few Mbit/s), not as fast as the
         # connection allows: a Short then takes about its duration to render.
         command += ["-readrate", "1"]
-    command += ["-ss", str(start), "-i", str(source_path)]
+    seek, source = seek_input(source_path, start)
+    command += [*seek, "-i", source]
     if hook_path is None:
         command += ["-t", str(duration), "-vf", video_filter]
         if audio_filter:
@@ -314,8 +317,8 @@ def _build_cold_open_command(
     reading = ["-readrate", "1"] if str(source_path).startswith(("http://", "https://")) else []
     command = ["ffmpeg", "-y"]
     for segment_start, segment_end in (teaser, (start, end)):
-        command += reading + ["-ss", str(segment_start), "-t", str(round(segment_end - segment_start, 3)),
-                              "-i", str(source_path)]
+        seek, source = seek_input(source_path, segment_start)
+        command += reading + [*seek, "-t", str(round(segment_end - segment_start, 3)), "-i", source]
     main_filter = vertical_filter + ("," + _subtitles_filter(subtitles_path) if subtitles_path else "")
     graph = (
         # A split filter's labels would appear twice in the graph: the teaser's are renamed.
@@ -580,7 +583,7 @@ class VODShortsGenerator:
                     self.text_blurrer(output_path, VIDEO_ENCODER)
                 except (subprocess.SubprocessError, OSError, ImportError) as error:
                     raise ShortsGenerationError(f"texte a l'ecran non verifie : {error}") from error
-        except (ShortsGenerationError, subprocess.CalledProcessError, OSError, ValueError) as error:
+        except (ShortsGenerationError, TwitchDownloadError, subprocess.CalledProcessError, OSError, ValueError) as error:
             # ValueError/OSError also cover a VOD stream that cannot be resolved.
             self._remove_quietly(temporary_path)
             return result("error", start, end, error=str(error), warning=warning)
@@ -710,6 +713,9 @@ class VODShortsGenerator:
             raise ShortsGenerationError(
                 f"FFmpeg a echoue (code {error.returncode}) : {stderr[-500:]}"
             ) from error
+        output = Path(command[-1])
+        if output.is_file() and output.stat().st_size < MIN_VIDEO_BYTES:
+            raise ShortsGenerationError("FFmpeg a produit une video vide.")
 
     @staticmethod
     def _load_manifest(manifest_path: Path) -> dict[str, Any]:

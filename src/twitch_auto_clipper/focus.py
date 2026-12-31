@@ -15,7 +15,7 @@ import subprocess
 from typing import Any
 
 from .gemini_evaluation import LIGHT_MODEL, _generate_json
-from .twitch import resolve_twitch_video_url, vod_url
+from .twitch import resolve_twitch_video_url, seek_input, vod_url
 
 FOCUS_MODEL = LIGHT_MODEL  # spares the main models' quota for the selections and the trimming
 FRAME_HEIGHT = 360  # low-res rendition: a few MB for all the frames of a VOD
@@ -100,8 +100,9 @@ def find_focus(
     url = resolve_twitch_video_url(vod_url(vod_id), max_height=FRAME_HEIGHT)
     contents: list[Any] = [PROMPT]
     for index, seconds in enumerate(times, start=1):
+        seek, source = seek_input(url, seconds)
         frame = subprocess.run(
-            ["ffmpeg", "-v", "error", "-ss", str(seconds), "-i", url, "-frames:v", "1",
+            ["ffmpeg", "-v", "error", *seek, "-i", source, "-frames:v", "1",
              "-vf", f"scale={FRAME_SIZE}", "-f", "mjpeg", "-"],
             stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=120,
         ).stdout
@@ -168,8 +169,9 @@ def still_share(vod_id: str, start: float, end: float, focus_x: float | None = N
     if facecam:
         left, top, right, bottom = facecam
         mask = f"drawbox=x=iw*{left:.3f}:y=ih*{top:.3f}:w=iw*{right - left:.3f}:h=ih*{bottom - top:.3f}:color=black:t=fill,"
+    seek, source = seek_input(url, start)
     raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(end - start), "-i", url,
+        ["ffmpeg", "-v", "error", *seek, "-t", str(end - start), "-i", source,
          "-vf", f"{mask}crop=iw*{CROP_SHARE}:ih:iw*{center - CROP_SHARE / 2:.3f}:0,"
                 f"scale={STILL_SIZE[0]}:{STILL_SIZE[1]},fps=4,format=gray",
          "-f", "rawvideo", "-"],
@@ -191,8 +193,9 @@ def scene_cuts(vod_id: str, start: float, end: float) -> list[float]:
     """The times (live seconds) where the picture changes shot between ``start`` and ``end``
     (webcam full screen, then a shared screen...), so each shot gets its own framing."""
     url = resolve_twitch_video_url(vod_url(vod_id), max_height=FRAME_HEIGHT)
+    seek, source = seek_input(url, start)
     log = subprocess.run(
-        ["ffmpeg", "-v", "info", "-ss", str(start), "-t", str(end - start), "-i", url, "-an",
+        ["ffmpeg", "-v", "info", *seek, "-t", str(end - start), "-i", source, "-an",
          "-vf", f"scale=160:90,select='gt(scene,{SCENE_THRESHOLD})',showinfo", "-f", "null", "-"],
         stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=300,
     ).stderr

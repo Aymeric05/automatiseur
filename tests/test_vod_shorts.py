@@ -297,6 +297,15 @@ class FFmpegRunnerTests(unittest.TestCase):
                 VODShortsGenerator._run_ffmpeg(["ffmpeg"])
         self.assertIn("timeout", run.call_args.kwargs)
 
+    def test_a_video_without_pictures_is_an_error(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory, patch("twitch_auto_clipper.vod_shorts.subprocess.run"):
+            output = Path(directory) / "o.mp4"
+            output.write_bytes(b"0" * 261)
+            with self.assertRaisesRegex(ShortsGenerationError, "vide"):
+                VODShortsGenerator._run_ffmpeg(["ffmpeg", str(output)])
+
 
 class VerticalFilterTests(unittest.TestCase):
     def test_filter_is_centered_slightly_zoomed_out_and_padded(self):

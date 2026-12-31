@@ -1,9 +1,11 @@
 """Twitch VOD acquisition helpers."""
 
+import base64
 from pathlib import Path
 import subprocess
 import tempfile
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
+from urllib.request import urlopen
 
 
 class TwitchDownloadError(RuntimeError):
@@ -187,6 +189,51 @@ def _download_section_ytdlp(vod_id: str, path: Path, section: tuple[float, float
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", stream_url,
                     *(["-t", f"{end - start:.3f}"] if end is not None else []), "-vn", "-c", "copy", str(path)],
                    stdin=subprocess.DEVNULL, check=True, timeout=1800)
+
+
+CLOCK_WRAP_SECONDS = 95_000.0  # a stream's MPEG-TS clock (33 bits at 90 kHz) restarts at 0 after 26.5 h
+SEEK_WINDOW_SECONDS = 240.0  # longer than any Short; kept small, the playlist goes on the command line
+
+
+def seek_input(source: Path | str, start: float) -> tuple[list[str], str]:
+    """The FFmpeg input options and input that read ``source`` from ``start`` (seconds).
+
+    Past the clock's restart, FFmpeg never finds the asked time in a Twitch playlist and reads the
+    rest of the stream (30 min timeouts, empty Shorts, 2026-12-31): it gets a short playlist of the
+    pieces around ``start`` instead. Their positions match the downloaded audio exactly.
+    """
+    direct = ["-ss", str(start)], str(source)
+    if start < CLOCK_WRAP_SECONDS or not str(source).startswith(("http://", "https://")):
+        return direct
+    with urlopen(str(source), timeout=30) as response:
+        playlist = response.read().decode("utf-8")
+    if "#EXT-X-MAP" in playlist:  # fragmented MP4: its clock does not restart
+        return direct
+    position = length = 0.0
+    pieces: list[tuple[float, float, str]] = []  # position, length, address
+    for line in playlist.splitlines():
+        if line.startswith("#EXTINF:"):
+            length = float(line[8:].split(",")[0])
+        elif line and not line.startswith("#"):
+            pieces.append((position, length, urljoin(str(source), line)))
+            position += length
+    # ``start`` is in the second piece, declared to begin 0.5 s early: FFmpeg drops a piece's first
+    # picture when its clock is a hair before the declared time, and then starts up to 2.5 s late.
+    index = next((i for i, (at, long, _) in enumerate(pieces) if at + long > start), 0)
+    if index == 0:
+        raise TwitchDownloadError(f"La VOD ne va pas jusqu'a {start:.0f} s.")
+    first = pieces[index - 1][0]
+    shifts = {index - 1: -0.5, index: 0.5}
+    window = "\n".join([
+        "#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:15",
+        *(f"#EXTINF:{long + shifts.get(i, 0.0):.3f},\n{address}" for i, (at, long, address) in enumerate(pieces)
+          if index - 1 <= i and at < start + SEEK_WINDOW_SECONDS),
+        "#EXT-X-ENDLIST", "",
+    ])
+    return (
+        ["-f", "hls", "-protocol_whitelist", "data,http,https,tcp,tls,crypto", "-ss", f"{start - first:.3f}"],
+        "data:application/vnd.apple.mpegurl;base64," + base64.b64encode(window.encode()).decode(),
+    )
 
 
 def resolve_twitch_video_url(url: str, max_height: int | None = None) -> str:

@@ -1,3 +1,5 @@
+import base64
+import io
 from pathlib import Path
 import tempfile
 import unittest
@@ -8,6 +10,7 @@ from twitch_auto_clipper.twitch import (
     download_twitch_vod,
     is_twitch_vod_url,
     resolve_twitch_video_url,
+    seek_input,
 )
 
 
@@ -116,6 +119,31 @@ class TwitchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SeekInputTests(unittest.TestCase):
+    URL = "https://cdn.test/vod/index-dvr.m3u8"
+
+    def _seek(self, start, playlist):
+        with patch("twitch_auto_clipper.twitch.urlopen", return_value=io.BytesIO(playlist.encode())):
+            return seek_input(self.URL, start)
+
+    def test_past_the_clock_restart_only_the_pieces_around_the_start_are_read(self) -> None:
+        playlist = "#EXTM3U\n" + "".join(f"#EXTINF:10.000,\n{i}.ts\n" for i in range(17000))
+        options, source = self._seek(163326.0, playlist)
+        window = base64.b64decode(source.split("base64,")[1]).decode()
+        self.assertEqual(options[-2:], ["-ss", "16.000"])  # the window starts at piece 16331
+        self.assertIn("\nhttps://cdn.test/vod/16331.ts\n", window)
+        self.assertNotIn("/16330.ts", window)
+        self.assertLess(window.count(".ts"), 30)
+        with self.assertRaises(TwitchDownloadError):
+            self._seek(170001.0, playlist)
+
+    def test_other_inputs_are_read_directly(self) -> None:
+        self.assertEqual(seek_input(self.URL, 100.0), (["-ss", "100.0"], self.URL))  # playlist not even fetched
+        self.assertEqual(seek_input(Path("in.mp4"), 163326.0), (["-ss", "163326.0"], "in.mp4"))
+        fragmented = '#EXTM3U\n#EXT-X-MAP:URI="init.mp4"\n#EXTINF:10.000,\n0.mp4\n'
+        self.assertEqual(self._seek(163326.0, fragmented)[1], self.URL)
 
 
 class LongVodTests(unittest.TestCase):
