@@ -488,6 +488,7 @@ ones, and moves them to the entries.
 |---|---|---|---|---|
 | 2026-12-31 | Peak Live Moments 4 -> 1 upload a day until 2027-01-15 (owner, IRL_SLOW_UNTIL) | YouTube tests the channel again after the burst of 12-21 | median views_3d of the Shorts since 2027-01-01 (before: 4; normal: ~1100) | pending, verdict on 2027-01-15 |
 | 2026-12-31 | Old PeakMoments channel tried again, 3 uploads a day (owner, cli.OLD_IRL_*) | a channel left at rest for 14 days gets views again | its Shorts over 600 views at 3 days (before: median 4) | pending, verdict on 2027-01-15 |
+| 2027-01-01 | Fix (twitch.seek_input): past 26.5 h of a live, FFmpeg reads a short playlist around the moment (Twitch's clock restarts at 0 there: it read the whole rest of the live) | no more 30 min render timeouts nor empty Shorts on 48 h streams; ~15 h of worker time a day given back | "FFmpeg interrompu", "video vide" and "partial" in the log, VODs rendered per 24 h | pending |
 | 2026-12-30 | Fix (trimming._settled_start) : un debut remonte jusqu'a 3 phrases tant que la phrase d'avant commence aussi par un mot de liaison (avant : une seule) | moins de debuts sur "And ..." (irl 12-25, 12-28, 12-29) | coherence du rapport | pending |
 | 2026-12-29 | Fix (shorts_upload._made_in_another_part) : un moment fait depuis deux parties d'un meme live est rendu et publie une seule fois | plus de Shorts en double (32 paires en ligne), rendus economises | paires de Shorts de parties differentes se recouvrant a plus de 30 % | pending |
 | 2026-12-29 | Fix (trimming.LINKING_WORDS + "Yeah") : un debut sur "Yeah, ..." remonte d'une phrase | moins de debuts sur une reponse (irl 12-11, 12-23, 12-26, 12-28) | coherence du rapport | pending |
@@ -561,6 +562,19 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2027-01-01 - Shorts au-dela de 26 h 30 de live (corrige) ; audio coupe retelecharge
+
+- App (les 2 chaines) : l'horloge video de Twitch repart a 0 apres 26 h 30. FFmpeg ne trouvait plus le moment et lisait la suite du live : 30 min par rendu, puis
+  echec ou video vide de 261 octets, prise ensuite pour un Short pret. 3 parties (stableronaldo p12 et p13, Quin69 p11) refaites 9 fois le 12-31 : ~15 h de travail
+  perdues. Corrige (twitch.seek_input) : rendu reel a 45 h en 21 s, son cale a 0,05 s. 2 videos vides supprimees de la reserve, aucune trouvee en ligne. Une video sans
+  image est maintenant une erreur. Audio d'une partie coupe par un arret (NICKMERCS p2, 7 essais en echec) : retelecharge.
+- Gaming : coherence 4/4. 13 publies/24 h. gaming_short_no_intro_v1 : vues a 3 j A 961 (13 mesures, 0 > 2000), B 1025 (17, 1 > 2000) : attente de 40. Production 7 j :
+  chat 57 pub/25 res/42 jetes (34 % jetes), transcript 18/3/47 (69 %), 6e releve de suite. Concurrents : 7 Shorts nouveaux, rien de net.
+- IRL : coherence 2/4 (debuts "But yeah, we're gonna do", deja a 55 s donc sans recul possible, et "He's an avowed Maoist") ; pas de cause commune, a revoir demain. 4 publies/24 h,
+  tous avant le passage a 1 par jour (12-31 16:52), 0 depuis. Ancienne chaine : 3 publies, 0 mesure. Tests v2 toujours en pause. Just Chatting 20/13/47 (59 % jetes).
+- Debit : 18 VOD/24 h, file 40, 162 jobs jetes ; les 4 cles fermees a 23:45 (flash-lite reste) : cible atteinte, pas de palier. Mesurer demain l'effet du correctif.
+  Instagram 10/13 (3 ProcessingFailedError, 23 %), Facebook 13/13, TikTok 4 (limite du jour). 0 copyright dans le log. Guide concurrents le 2027-01-06.
 
 ### 2026-12-31 - aucun changement ; app arretee depuis le 12-30 a 19:04
 
@@ -658,18 +672,9 @@ ones, and moves them to the entries.
   Twitch et YouTube injoignables, 1 envoi echoue (garde en reserve). Avant l'arret : 47 VOD terminees de 01 h a 09 h 20 le 12-25,
   25 renvois Gemini (503 puis quota). Jour non mesurable, pas de palier. Instagram 14/14, Facebook 14/14, 0 copyright dans le log.
 
-### 2026-12-25 - aucun changement ; coupures reseau du PC le 12-24
+### earlier (2026-10-23 to 2026-12-25)
 
-- Gaming : coherence 3/4 (1 debut sur "It makes zero sense", choix de Gemini, bornes de phrase justes : cas isole). 5 publies/24 h.
-  gaming_short_no_intro_v1 : A 0, B 3 mesures : attente ; pas de 2e test, pour ne pas le brouiller. Concurrents : rien de net (Wordle CaseOh en haut et en bas).
-- IRL : coherence 3/4 (1 debut sur une reponse, "He's not half my age"). 4 publies/24 h (limite respectee), 2 de suite max. Tests v2 : no_emotion
-  A 7 / B 2, no_chat A 9 / B 0 : attente. Asmongold assis qui commente en haut (3.6-20.7x), contre la ligne "commentaire = bas" : a reconfirmer.
-- Reseau : echecs DNS (getaddrinfo) du 12-24 12 h au 12-25 00:52, par vagues, Wi-Fi en "connectivite limitee" 4 fois entre 20:22 et 22:29 ; cause
-  non etablie, retour sans relance a 00:53. 4 VOD/24h, 83 jobs jetes file pleine : jour non mesurable, pas de palier Gemini. Les envois
-  echoues restent en reserve. Depuis le 12-23 21 h : Instagram 7/7, Facebook 5/7 (2 coupures), 0 copyright dans le log.
-
-### earlier (2026-10-23 to 2026-12-23)
-
+- 12-25 : coupures reseau du PC (DNS, Wi-Fi) du 12-24 12 h au 12-25 00:52, 4 VOD/24 h ; Asmongold assis qui commente en haut chez les concurrents (3.6-20.7x), a reconfirmer.
 - 12-23 (proprietaire) : Instagram en 720p30, 3 essais ; signaler les ProcessingFailedError au-dela de ~10 %.
 - 12-23 : MemoryError sans redemarrage corrige (code 3) ; guide hebdo refait ; coiffeuse retiree des concurrents.
 - 12-22 (proprietaire) : gaming_short_no_intro_v1 lance. Verdict a 40 Shorts mesures a 3 jours par variante, sur la part > 2000 vues et
