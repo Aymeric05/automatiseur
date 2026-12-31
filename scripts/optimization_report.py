@@ -60,6 +60,11 @@ for channel in ("gaming", "irl"):
         views = [e.get("views_3d") or e.get("views_1d") or e["views"] for e in new if e.get("views") is not None]
         print(f"new channel (since {IRL_NEW_CHANNEL_SINCE[:16]}): {len(new)} published, {len(views)} with views,"
               f" median views {median(views)} (decides the IRL tests' pause)")
+        old = [e for e in history if e.get("channel") == "irl_old"]
+        views = [e.get("views_3d", e.get("views_1d")) for e in old]
+        views = [v for v in views if v is not None]
+        print(f"old PeakMoments channel, tried again (3 a day since 2026-12-31): {len(old)} published, {len(views)} measured,"
+              f" median views {median(views)}, over 600 views: {sum(v > 600 for v in views)}/{len(views)}")
     effects = sorted(((value * 4, name, val) for (name, val), value in model.learned.items()), reverse=True)
     if effects:
         print("learned points (best, worst):", ", ".join(f"{n}={v} {p:+.1f}" for p, n, v in effects[:4]),

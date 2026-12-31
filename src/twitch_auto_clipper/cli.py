@@ -295,6 +295,12 @@ PREFETCH_AHEAD = VOD_WORKERS + 1  # VODs kept downloaded: those being processed 
 DEFAULT_DAILY_UPLOADS = 10  # known to pass in 24 h; beyond, one try an hour until YouTube refuses
 # PeakMoments: its views fell to a median of 4 on 2026-11-02; fewer, better Shorts while it recovers.
 IRL_DAILY_UPLOADS = 4
+# The old PeakMoments channel, tried again (owner, 2026-12-31): does it pass 600 views a Short after a rest?
+# It publishes from the same reserve as Peak Live Moments. Removing its tokens' folder stops it.
+OLD_IRL_ACCOUNT = "irl_old"
+OLD_IRL_CHANNEL_ID = "UCwgMVBWKeJeHwIEg8NiTnUA"
+OLD_IRL_TOKENS = Path("data/old_peakmoments")
+OLD_IRL_DAILY_UPLOADS = 3
 DEFAULT_DAILY_GEMINI_REQUESTS = 20  # Gemini API free tier, per model and per day (each model)
 
 
@@ -755,6 +761,7 @@ def main() -> int:
             def channel_uploader(
                 channel: str, token_path: Path, analytics_token_path: Path, channel_id: str, publishing: bool,
                 after_upload: Callable[[Path, Any], None] | None = None,
+                irl_uploads: int = IRL_DAILY_UPLOADS, account: str | None = None,
             ) -> VODShortsUploader:
                 """The same publisher for each channel: its Shorts, its list, its 10 uploads a day.
 
@@ -765,7 +772,7 @@ def main() -> int:
                     client_secrets_path=args.youtube_client_secrets,
                     token_path=token_path,
                     expected_channel_id=channel_id or None,
-                    daily_upload_limit=min(daily_uploads, IRL_DAILY_UPLOADS) if channel == IRL_CHANNEL else daily_uploads,
+                    daily_upload_limit=min(daily_uploads, irl_uploads) if channel == IRL_CHANNEL else daily_uploads,
                     publishing=publishing,
                     privacy=upload_privacy,
                     top_streamers=frozenset(streamer_lists[channel]),
@@ -782,8 +789,9 @@ def main() -> int:
                     arbiter=partial(
                         rank_reserve, model=LIGHT_MODEL, quota_dir=output_dir, daily_limit=daily_gemini,
                         fallback_models=(),
-                    ) if publishing else None,
+                    ) if publishing and account is None else None,  # one comparison for a shared reserve
                     channel=channel,
+                    account=account,
                     after_upload=after_upload,
                     recent_uploads=partial(
                         fetch_recent_uploads, args.youtube_client_secrets, token_path, channel_id
@@ -850,6 +858,16 @@ def main() -> int:
                 IRL_CHANNEL, irl_token, args.youtube_token.with_name(IRL_ANALYTICS_TOKEN_NAME),
                 irl_channel_id, irl_publishing,
             ))
+            old_token = OLD_IRL_TOKENS / IRL_TOKEN_NAME
+            if irl_channel_id and old_token.is_file():
+                try:
+                    authenticate_youtube(args.youtube_client_secrets, old_token, OLD_IRL_CHANNEL_ID, allow_browser=False)
+                    uploaders.append(channel_uploader(
+                        IRL_CHANNEL, old_token, OLD_IRL_TOKENS / IRL_ANALYTICS_TOKEN_NAME, OLD_IRL_CHANNEL_ID, True,
+                        irl_uploads=OLD_IRL_DAILY_UPLOADS, account=OLD_IRL_ACCOUNT,
+                    ))
+                except YouTubeUploadError as error:
+                    print(f"Ancienne chaine PeakMoments non publiee : {error}", file=sys.stderr)
         automation = VODAutomationPipeline(
             processing_pipeline=VODProcessingPipeline(
                 output_dir, emotion_detector=detect_emotions, transcriber=transcribe_one_at_a_time,
@@ -875,7 +893,7 @@ def main() -> int:
             skip_gaming_emotion=True,  # voice-emotion moments do worst on LiveActions!
             # A moment that would be pushed out of its channel's reserve right away is never rendered.
             reserve_gate=(
-                lambda moment, login, vod_id, budget, ahead=0: {u.channel: u for u in uploaders}[moment["channel"]]
+                lambda moment, login, vod_id, budget, ahead=0: {u.account: u for u in uploaders}[moment["channel"]]
                 .would_enter_reserve(moment, login, vod_id, budget, ahead=ahead)
             ) if uploaders else None,
         )
@@ -908,7 +926,7 @@ def main() -> int:
                 report(competitors)
             succeeded = True
             for uploader in uploaders:
-                label = f"[{uploader.channel}] "
+                label = f"[{uploader.account}] "
                 try:
                     summary = uploader.refresh_statistics()  # every few hours
                 except Exception as error:  # statistics never stop the publications

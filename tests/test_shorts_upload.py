@@ -165,8 +165,15 @@ class ShortsUploadTests(unittest.TestCase):
         self.assertIn("fichier local conserve", format_short_upload_result(result))
 
 
+SLOW_UNTIL = datetime(2026, 1, 15, tzinfo=timezone.utc)
+
+
 class PublishNextTests(unittest.TestCase):
     def setUp(self):
+        # The slow weeks of Peak Live Moments are over, except in their own test (which sets its clock).
+        past = patch("twitch_auto_clipper.shorts_upload.IRL_SLOW_UNTIL", SLOW_UNTIL)
+        past.start()
+        self.addCleanup(past.stop)
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         self.uploaded = []
@@ -305,6 +312,38 @@ class PublishNextTests(unittest.TestCase):
             # A better moment of the same VOD already admitted takes one of the 2 places.
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 85}, "someone", "v9", 2, ahead=1))
             self.assertFalse(uploader.would_enter_reserve({"gemini_score": 99}, "someone", "v9", 2, ahead=2))
+
+    def test_the_old_channel_shares_the_reserve_with_its_own_limit(self):
+        self._irl("a", "emiru", [90, 60])
+        self._irl("b", "kaicenat", [80, 50])
+        main = self._guarded(None)
+        main.quota.limit = main._daily_upload_limit = 1
+        old = VODShortsUploader(self.tmp, uploader=self._upload, daily_upload_limit=2, min_reserve=1, channel="irl",
+                                account="irl_old", random_source=lambda: 0.0)
+        old.reserve_size = 3
+        for _ in range(3):
+            main.publish_next()
+            old.publish_next()
+        self.assertEqual(self.uploaded, ["a 90", "b 80", "a 60"])  # each Short on one channel only
+        self.assertEqual(len(list(self.tmp.glob("b_*_short.mp4"))), 1)  # the last one waits
+        history = json.loads((self.tmp / "published_shorts.json").read_text(encoding="utf-8"))["shorts"]
+        self.assertEqual([entry["channel"] for entry in history], ["irl", "irl_old", "irl_old"])
+        self.assertTrue((self.tmp / "irl_old_youtube_uploads.json").is_file())
+
+    def test_peak_live_moments_publishes_one_short_a_day_until_the_slow_weeks_end(self):
+        self._irl("a", "emiru", [90])
+        self._irl("b", "kaicenat", [80])
+        self._irl("c", "lacy", [70])
+        now = [SLOW_UNTIL - timedelta(days=1, hours=1)]
+        uploader = self._guarded(None, clock=lambda: now[0])
+        for _ in range(3):
+            uploader.publish_next()
+        self.assertEqual(self.uploaded, ["a 90"])  # the best one only
+        self.assertEqual(uploader.reserve_size, 12)  # sized for the usual 4 a day
+        now[0] = SLOW_UNTIL
+        for _ in range(3):
+            uploader.publish_next()
+        self.assertEqual(self.uploaded, ["a 90", "b 80", "c 70"])
 
     def _guarded(self, online, **options):
         return VODShortsUploader(self.tmp, uploader=self._upload, daily_upload_limit=4, min_reserve=1, channel="irl",

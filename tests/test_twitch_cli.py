@@ -157,6 +157,8 @@ class TwitchCliTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 main()
 
+    @patch("twitch_auto_clipper.cli.VODShortsUploader.publish_next", new=lambda self: None)  # never the real reserve
+    @patch("twitch_auto_clipper.cli.VODShortsUploader.refresh_statistics", new=lambda self: None)
     @patch("twitch_auto_clipper.cli.refresh_competitors", return_value=None)  # no YouTube call in tests
     @patch("twitch_auto_clipper.cli.TwitchVODAcquisitionManager.acquire_due", return_value=iter([]))
     @patch("twitch_auto_clipper.cli.TwitchVODAcquisitionManager.poll_once")

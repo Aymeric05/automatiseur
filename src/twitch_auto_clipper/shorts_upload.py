@@ -40,6 +40,10 @@ MAX_IN_A_ROW = 2
 # Both sizes are for 10 uploads a day: a channel publishing fewer keeps (and renders, and so
 # downloads) proportionally fewer, e.g. PeakMoments at 4 a day: a reserve of 12, the best 6 rendered.
 REFERENCE_DAILY_UPLOADS = 10
+# Peak Live Moments only (owner, 2026-12-31): 1 upload a day, its best Short, while the channel recovers from
+# the burst of 2026-12-21 (median 4 views since). The reserve keeps its size; the usual limit returns by itself.
+IRL_SLOW_UNTIL = datetime(2027, 1, 15, tzinfo=timezone.utc)
+IRL_SLOW_UPLOADS = 1
 # Only the best of a real choice goes out: below this many ready Shorts, wait for more
 # (an unused upload slot is not lost: it stays free until used).
 RESERVE_MIN_TO_PUBLISH = 5
@@ -139,6 +143,7 @@ class VODShortsUploader:
         arbiter: Callable[[list[dict[str, Any]]], dict[str, float]] | None = None,
         after_upload: Callable[[Path, ShortMetadata], None] | None = None,
         recent_uploads: Callable[[], dict[str, datetime]] | None = None,
+        account: str | None = None,
     ) -> None:
         if privacy not in UPLOAD_PRIVACIES:
             raise ValueError(f"privacy must be one of {sorted(UPLOAD_PRIVACIES)}")
@@ -149,6 +154,9 @@ class VODShortsUploader:
         # The YouTube channel this publisher fills ("gaming" or "irl"): only its Shorts, with
         # its own state files (the gaming channel keeps the original names).
         self.channel = channel
+        # A second YouTube channel publishing from the same reserve (old PeakMoments, "irl_old"): its own
+        # limit, history and statistics. Each Short goes to one of the two; only the main one trims the reserve.
+        self.account = account or channel
         # Called with each Short published on YouTube, before its file is deleted (the TikTok draft).
         self.after_upload = after_upload
         # What is really online on the channel (id and time), read before each upload: an upload the
@@ -156,7 +164,7 @@ class VODShortsUploader:
         self._recent_uploads = recent_uploads
         # False until the channel is authorized: its reserve is kept up to date, nothing is uploaded.
         self.publishing = publishing
-        prefix = "" if channel == "gaming" else f"{channel}_"
+        prefix = "" if self.account == "gaming" else f"{self.account}_"
         # Uploads allowed in any 24 hours (YouTube's limit is a rolling window, per channel).
         # None: no local limit and no spreading (YouTube's refusals are still honoured).
         self.quota = (
@@ -167,6 +175,7 @@ class VODShortsUploader:
             if daily_upload_limit is not None
             else None
         )
+        self._daily_upload_limit = daily_upload_limit
         share = min(1.0, (daily_upload_limit or REFERENCE_DAILY_UPLOADS) / REFERENCE_DAILY_UPLOADS)
         self.reserve_size = round(RESERVE_SIZE * share)
         self.render_rank = max(1, round(RENDER_RANK * share))
@@ -194,7 +203,7 @@ class VODShortsUploader:
         self._published_spans: list[tuple[str, float, float]] = []  # (vod id, start, end), see _ready_shorts
         # Comparative scores of the reserve (see _arbitrate); None: per-live Gemini scores only.
         self._arbiter = arbiter
-        self.arbitration_path = output_dir / f"{prefix}reserve_ranking.json"
+        self.arbitration_path = output_dir / f"{'' if channel == 'gaming' else channel + '_'}reserve_ranking.json"
         self._uploader = uploader or upload_video
         self.client_secrets_path = client_secrets_path
         self.token_path = token_path
@@ -342,10 +351,13 @@ class VODShortsUploader:
         (see ``_publication_window``). Returns the VOD id and the upload
         result, or None when no upload was due or no Short is ready.
         """
+        if self.quota is not None and self.account == "irl":
+            slow = self._clock() < IRL_SLOW_UNTIL
+            self.quota.limit = min(IRL_SLOW_UPLOADS, self._daily_upload_limit) if slow else self._daily_upload_limit
         ready = self._ready_shorts()
         ready = self._without_repeats(self._ranked(ready))
         for item in ready[self.reserve_size:]:
-            if not item.shared:  # the other channel may still publish it
+            if not item.shared and self.account == self.channel:  # the other channel may still publish it
                 self._delete_local(item.short.output_path)  # below the top 30: never kept
         ready = ready[:self.reserve_size]
         if self.channel == "gaming" and launch_event.active(self._clock()):
@@ -391,7 +403,7 @@ class VODShortsUploader:
         """The streamer of PeakMoments' last ``MAX_IN_A_ROW`` Shorts, if the same: someone else goes next."""
         if self.channel != "irl":
             return None
-        published = [short for short in self._load_history()["shorts"] if short.get("channel") == self.channel]
+        published = [short for short in self._load_history()["shorts"] if short.get("channel") == self.account]
         published.sort(key=lambda short: str(short.get("uploaded_at") or ""))
         last = [str(short.get("streamer") or "").lower() for short in published[-MAX_IN_A_ROW:]]
         return last[0] if len(last) == MAX_IN_A_ROW and len(set(last)) == 1 else None
@@ -716,7 +728,7 @@ class VODShortsUploader:
             return None
         history = self._load_history()
         # Per channel: both share the history, and one channel's reading must not skip the other's.
-        fetched_key = "fetched_at" if self.channel == "gaming" else f"{self.channel}_fetched_at"
+        fetched_key = "fetched_at" if self.account == "gaming" else f"{self.account}_fetched_at"
         last = history.get(fetched_key)
         try:
             if last and now - datetime.fromisoformat(last) < STATISTICS_INTERVAL:
@@ -725,7 +737,7 @@ class VODShortsUploader:
             pass
         followed = []
         for entry in history["shorts"]:
-            if entry.get("channel", "gaming") != self.channel:
+            if entry.get("channel", "gaming") != self.account:
                 continue  # read by the other channel's publisher, with its own authorization
             try:
                 if now - datetime.fromisoformat(entry["uploaded_at"]) < timedelta(days=STATISTICS_DAYS):
@@ -831,7 +843,7 @@ class VODShortsUploader:
         streamer = str(manifest.get("broadcaster_login", ""))
         history["shorts"].append({
             "video_id": video_id,
-            "channel": self.channel,
+            "channel": self.account,
             "url": url,
             "title": metadata.title,
             "vod_id": short.vod_id,

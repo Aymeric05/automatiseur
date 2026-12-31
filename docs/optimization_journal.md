@@ -43,9 +43,13 @@ Watch every run (owner via "Redif YTB", 2026-12-16):
 - "[tiktok] Non envoye : publication publique pas encore autorisee" is normal until TikTok approves the app
   (public posts only, no drafts, 13725c5): not a failure.
 
-- (2026-12-19) Peak Live Moments must publish at most 4 Shorts per rolling 24 h (probe off for irl since the fix
-  "PeakMoments' 4 uploads a day is a cap, never probed beyond"; 8 were published on 12-18). Count them every run and
-  report any excess. Watch whether 4 a day brings IRL views back (3 Shorts > 1000, then ~200, then 0-22 on 12-18).
+- (2026-12-31, owner) Peak Live Moments must publish at most 1 Short per rolling 24 h until 2027-01-15 00:00 UTC
+  (shorts_upload.IRL_SLOW_UNTIL), then at most 4 again, by itself. Count them every run and report any excess. Do not
+  raise it earlier or lower the quality bar without the owner. Keep the IRL tests paused meanwhile.
+- (2026-12-31, owner) The old PeakMoments channel (UCwgMVBWKeJeHwIEg8NiTnUA, "[irl_old]" in the log, "irl_old" in the history)
+  publishes 3 Shorts per rolling 24 h again, from the same reserve (never the same Short on both). The owner asks whether its
+  Shorts end up above 600 views each: give the report's "old PeakMoments channel" line in every summary, verdict on 2027-01-15.
+  Do not delete data/old_peakmoments (its tokens). Deleting Peak Live Moments is the owner's decision, not before that verdict.
 
 ## Knowledge (accumulated, per channel)
 
@@ -482,6 +486,8 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2026-12-31 | Peak Live Moments 4 -> 1 upload a day until 2027-01-15 (owner, IRL_SLOW_UNTIL) | YouTube tests the channel again after the burst of 12-21 | median views_3d of the Shorts since 2027-01-01 (before: 4; normal: ~1100) | pending, verdict on 2027-01-15 |
+| 2026-12-31 | Old PeakMoments channel tried again, 3 uploads a day (owner, cli.OLD_IRL_*) | a channel left at rest for 14 days gets views again | its Shorts over 600 views at 3 days (before: median 4) | pending, verdict on 2027-01-15 |
 | 2026-12-30 | Fix (trimming._settled_start) : un debut remonte jusqu'a 3 phrases tant que la phrase d'avant commence aussi par un mot de liaison (avant : une seule) | moins de debuts sur "And ..." (irl 12-25, 12-28, 12-29) | coherence du rapport | pending |
 | 2026-12-29 | Fix (shorts_upload._made_in_another_part) : un moment fait depuis deux parties d'un meme live est rendu et publie une seule fois | plus de Shorts en double (32 paires en ligne), rendus economises | paires de Shorts de parties differentes se recouvrant a plus de 30 % | pending |
 | 2026-12-29 | Fix (trimming.LINKING_WORDS + "Yeah") : un debut sur "Yeah, ..." remonte d'une phrase | moins de debuts sur une reponse (irl 12-11, 12-23, 12-26, 12-28) | coherence du rapport | pending |
@@ -570,6 +576,10 @@ ones, and moves them to the entries.
   (11 GB, back to 41 days). It now handles parts, keeps only the Shorts still publishable (listed, not published, under 14 days), keeps
   every manifest 30 days (duplicate guard, statistics), and leaves a VOD alone for 6 h after its last file change. One-off purge done:
   data/ 12.8 GB -> 1.8 GB, reserve untouched (39 Shorts).
+
+- Peak Live Moments views (owner's question): collapse dated to 12-21. Ten HasanAbi Shorts went out in 14 h (12-21 20:58 to 12-22
+  11:02, 1440p bug) on a 4-day-old channel: likely cause, not proven (one Short at 14:35, before any change, already had 2 views).
+  1440p itself is unlikely: LiveActions! uses it too and recovered on 12-22/23. Owner's OK: 1 upload a day for 14 days.
 
 ### 2026-12-30 - debuts sur "And ..." (corrige) ; guide concurrents refait
 
