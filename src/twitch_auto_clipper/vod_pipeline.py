@@ -27,6 +27,7 @@ from .highlights import EXCITEMENT_DB, _overlap_ratio, expand_moment, split_sent
 from .trimming import MAX_SECONDS, snap_ends
 from .profanity import MAX_SWEARS, has_slur, swear_count
 from .video import audio_levels
+from .shorts_upload import RESERVE_MAX_AGE
 from .shorts_metadata import ShortMetadata, ShortMetadataError, build_short_metadata, clip_transcript_text
 from .vod_acquisition import (
     MAX_ATTEMPTS,
@@ -88,6 +89,8 @@ MAX_SHORT_OVERLAP = 0.3  # widened moments sharing more of the shorter one are n
 # A temporary file untouched this long belongs to a run cut short (closed window, sleep,
 # crash): a live download, render or transcription rewrites its files every few minutes.
 STALE_TEMP_SECONDS = 6 * 3600
+MANIFEST_MAX_AGE = timedelta(days=30)  # longer than any Short of the same live stays in the reserve
+FILE_ID = re.compile(r"\d+(p\d+)?")  # a VOD id, or "<vod id>p<n>" for a part of a live
 # ".temp.": the audio conversion yt-dlp leaves behind when the app is closed during it.
 TEMP_MARKERS = (".tmp", ".temp.", ".part", ".ytdl", "_hook.png", ".ass")
 GEMINI_UNAVAILABLE_MARKERS = ("429", "resource_exhausted", "exceeded", "quota", "503", "unavailable", "high demand")
@@ -677,25 +680,34 @@ def without_near_duplicates(moments: list[dict[str, Any]]) -> list[dict[str, Any
 
 
 def cleanup_finished_vods(input_dir: Path, output_dir: Path, active_vod_ids: set[str]) -> list[str]:
-    """Delete every file of the VODs that are done, and stale temporary files; returns the VOD ids.
+    """Delete what the finished VODs and live parts no longer need; returns the ids that lost files.
 
     Temporary files (partial downloads, cut renders, transcription chunks,
     chat cache) untouched for ``STALE_TEMP_SECONDS`` are deleted whatever their VOD.
 
-    A VOD is done when no job is left for it and none of its Shorts is in the
-    reserve (Shorts of a completed VOD; the publisher keeps the reserve to its
-    best ones, so an abandoned or failed VOD's Shorts are never kept). Its
-    audio, chat, transcript, selections and manifest then go too: the Twitch
-    VOD state still records it, so it is never processed again. Only files
-    named after a VOD id (digits) are touched.
+    A VOD (or live part, "<vod id>p<n>") is finished when no job is left for it
+    and none of its files changed for ``STALE_TEMP_SECONDS``. Only these stay:
+
+    - its Shorts in the reserve: VOD completed, Short listed in the manifest, not
+      published, younger than ``RESERVE_MAX_AGE``;
+    - its manifest, ``MANIFEST_MAX_AGE`` after its last change: the publisher reads
+      there what was published, not to publish it again from another part of the live.
+
+    The Twitch VOD state still records the VOD, so it is never processed again.
+    Only files named after a VOD id are touched.
     """
-    stale_before = time.time() - STALE_TEMP_SECONDS
+    now = time.time()
+    stale_before = now - STALE_TEMP_SECONDS
+    files: dict[str, list[Path]] = {}  # the app's own files only, never the user's
+    for directory in (input_dir, output_dir):
+        for path in directory.glob("*_*"):
+            vod_id = path.name.split("_", 1)[0]
+            if FILE_ID.fullmatch(vod_id):
+                files.setdefault(vod_id, []).append(path)
+
     leftovers = [
-        path
-        for directory in (input_dir, output_dir)
-        for path in directory.glob("*")
-        if path.name.split("_", 1)[0].isdigit()  # the app's own files only, never the user's
-        and any(marker in path.name for marker in TEMP_MARKERS)
+        path for paths in files.values() for path in paths
+        if any(marker in path.name for marker in TEMP_MARKERS)
     ]
     leftovers += list((output_dir / "tmp").glob("*"))  # transcription chunks, chat download cache
     for path in leftovers:
@@ -705,30 +717,61 @@ def cleanup_finished_vods(input_dir: Path, output_dir: Path, active_vod_ids: set
         except OSError:
             pass  # in use or already gone: tried again next time
 
-    files: dict[str, list[Path]] = {}
-    for directory in (input_dir, output_dir):
-        for path in directory.glob("*_*"):
-            vod_id = path.name.split("_", 1)[0]
-            if vod_id.isdigit() and path.is_file():
-                files.setdefault(vod_id, []).append(path)
     done = []
     for vod_id, paths in files.items():
         if vod_id in active_vod_ids:
             continue
-        if any(path.name.endswith("_short.mp4") for path in paths):
-            try:
-                manifest = json.loads((output_dir / f"{vod_id}_processing.json").read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                manifest = None
-            if isinstance(manifest, dict) and manifest.get("automation_status") == "completed":
-                continue  # its Shorts are in the reserve
+        changed = {}
         for path in paths:
             try:
+                if path.is_file():
+                    changed[path] = path.stat().st_mtime
+            except OSError:
+                pass  # already gone
+        if not changed or max(changed.values()) > stale_before:
+            continue  # maybe a job queued since ``active_vod_ids`` was read
+        manifest_path = output_dir / f"{vod_id}_processing.json"
+        reserve = _unpublished_shorts(manifest_path)
+        if reserve is None:
+            continue  # unreadable for now: nothing is deleted on a guess
+        deleted = False
+        for path, moment in changed.items():
+            if path.name in reserve and moment > now - RESERVE_MAX_AGE.total_seconds():
+                continue
+            if path == manifest_path and (
+                moment > now - MANIFEST_MAX_AGE.total_seconds()
+                or any(changed.get(output_dir / name, 0) > now - RESERVE_MAX_AGE.total_seconds() for name in reserve)
+            ):
+                continue
+            try:
                 path.unlink()
+                deleted = True
             except OSError:
                 pass  # e.g. opened elsewhere on Windows: tried again next time
-        done.append(vod_id)
+        if deleted:
+            done.append(vod_id)
     return done
+
+
+def _unpublished_shorts(manifest_path: Path) -> set[str] | None:
+    """File names of the Shorts a completed VOD still has to publish; None when its manifest cannot be read."""
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return set()
+    except json.JSONDecodeError:
+        return set()  # broken for good (it is written in one go): the publisher ignores it too
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not isinstance(manifest, dict) or manifest.get("automation_status") != "completed":
+        return set()
+    generated, uploads = manifest.get("generated_shorts"), manifest.get("youtube_uploads") or {}
+    if not isinstance(generated, dict):
+        return set()
+    return {
+        str(record.get("file", "")) for key, record in generated.items()
+        if isinstance(record, dict) and key not in uploads
+    }
 
 
 def process_due_vods(

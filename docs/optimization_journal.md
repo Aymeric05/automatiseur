@@ -566,6 +566,10 @@ ones, and moves them to the entries.
   pas de fix. 1 publie/24 h. Vues toujours effondrees (0 a 26 a 1 j du 12-27 au 12-29) : tests v2 toujours en pause. Just Chatting 17/11/54 (66 % jetes).
 - Debit : app active ~9 h sur 24 (veille de 01:38 a 11:57, puis arret), 15 VOD, 59 jobs jetes : jour non mesurable, pas de palier. Instagram 6/7 (1 ProcessingFailedError),
   Facebook 7/7, TikTok 4 (limite du jour), 0 copyright dans le log. Bloque en traitement, a supprimer dans Studio : SggAzDOFzJs. Concurrents : pas de donnees nouvelles, guide le 2027-01-06.
+- Cleanup (owner request): cleanup_finished_vods only knew plain VOD ids, so the files of live parts ("<vod>p<n>") were never deleted
+  (11 GB, back to 41 days). It now handles parts, keeps only the Shorts still publishable (listed, not published, under 14 days), keeps
+  every manifest 30 days (duplicate guard, statistics), and leaves a VOD alone for 6 h after its last file change. One-off purge done:
+  data/ 12.8 GB -> 1.8 GB, reserve untouched (39 Shorts).
 
 ### 2026-12-30 - debuts sur "And ..." (corrige) ; guide concurrents refait
 

@@ -597,33 +597,51 @@ class NearDuplicateTests(unittest.TestCase):
 
 
 class CleanupTests(unittest.TestCase):
-    def test_only_finished_vods_lose_their_files(self):
+    def test_only_the_reserve_and_recent_manifests_of_finished_vods_stay(self):
+        import os
+        import time
+
         from twitch_auto_clipper.vod_pipeline import cleanup_finished_vods
 
         with tempfile.TemporaryDirectory() as directory:
             input_dir, output_dir = Path(directory, "input"), Path(directory, "output")
             input_dir.mkdir()
             output_dir.mkdir()
-            names = {
-                input_dir: ["1_audio.mp4", "2_audio.mp4.part", "3_audio.mp4", "demo.mp4"],
-                output_dir: ["1_transcript.json", "1_processing.json", "2_processing.json",
-                             "3_transcript.json", "4_0.0-5.0_short.mp4",
-                             "5_processing.json", "5_0.0-5.0_short.mp4", "monitor.log"],
-            }
-            for folder, files in names.items():
-                for name in files:
-                    (folder / name).write_bytes(b"x")
-            # 4 is completed: its Short is in the reserve. 5 failed: its Short is never published.
-            (output_dir / "4_processing.json").write_text('{"automation_status": "completed"}', encoding="utf-8")
 
-            done = cleanup_finished_vods(input_dir, output_dir, active_vod_ids={"3"})
+            def write(folder, name, days, content="x"):
+                path = folder / name
+                path.write_text(content, encoding="utf-8")
+                moment = time.time() - days * 86400
+                os.utime(path, (moment, moment))
 
-            self.assertEqual(sorted(done), ["1", "2", "5"])
+            completed = json.dumps({
+                "automation_status": "completed",
+                "generated_shorts": {key: {"file": f"4p2_{key}_short.mp4"} for key in ("1-9", "10-19", "20-29")},
+                "youtube_uploads": {"10-19": {}},
+            })
+            write(input_dir, "1p1_audio.m4a", 1)
+            write(input_dir, "1p1_audio.offset", 1)
+            write(input_dir, "3p1_audio.m4a", 1)  # job still queued
+            write(input_dir, "6p1_audio.m4a", 0)  # just written: maybe a new job
+            write(input_dir, "demo.mp4", 90)
+            write(output_dir, "1p1_processing.json", 1, '{"automation_status": "waiting_gemini"}')
+            write(output_dir, "2_processing.json", 31, '{"automation_status": "completed"}')
+            write(output_dir, "4p2_processing.json", 2, completed)
+            write(output_dir, "4p2_transcript.json", 2)
+            write(output_dir, "4p2_1-9_short.mp4", 2)  # in the reserve
+            write(output_dir, "4p2_10-19_short.mp4", 2)  # published
+            write(output_dir, "4p2_20-29_short.mp4", 15)  # too old
+            write(output_dir, "4p2_30-39_short.mp4", 2)  # not in the manifest: never published
+            write(output_dir, "5_1-9_short.mp4", 2)  # failed VOD
+            write(output_dir, "monitor.log", 90)
+
+            done = cleanup_finished_vods(input_dir, output_dir, active_vod_ids={"3p1"})
+
+            self.assertEqual(sorted(done), ["1p1", "2", "4p2", "5"])
             remaining = sorted(p.name for p in [*input_dir.iterdir(), *output_dir.iterdir()])
             self.assertEqual(remaining, [
-                "3_audio.mp4", "3_transcript.json",  # job still queued
-                "4_0.0-5.0_short.mp4", "4_processing.json",  # Short in the reserve
-                "demo.mp4", "monitor.log",  # not VOD files
+                "1p1_processing.json", "3p1_audio.m4a", "4p2_1-9_short.mp4", "4p2_processing.json",
+                "6p1_audio.m4a", "demo.mp4", "monitor.log",
             ])
 
 
@@ -639,7 +657,7 @@ class StaleTemporaryFilesTests(unittest.TestCase):
             (output_dir / "tmp" / "tmpabc").mkdir(parents=True)
             input_dir.mkdir()
             old = [input_dir / "7_audio.mp4.part", input_dir / "7_audio.mp4.ytdl", input_dir / "7_audio.temp.mp4",
-                   output_dir / "7_1.0-20.0_short.tmp.mp4", output_dir / "7_1.0-20.0_short_hook.png"]
+                   output_dir / "7p2_1.0-20.0_short.tmp.mp4", output_dir / "7_1.0-20.0_short_hook.png"]
             fresh = input_dir / "8_audio.mp4.part"  # a download in progress
             mine = input_dir / "my_video.part.mp4"  # a file the user put there: never touched
             for path in [*old, fresh, mine]:
@@ -648,7 +666,7 @@ class StaleTemporaryFilesTests(unittest.TestCase):
             for path in [*old, mine, output_dir / "tmp" / "tmpabc"]:
                 os.utime(path, (seven_hours_ago, seven_hours_ago))
 
-            cleanup_finished_vods(input_dir, output_dir, active_vod_ids={"7", "8"})
+            cleanup_finished_vods(input_dir, output_dir, active_vod_ids={"7", "7p2", "8"})
 
             self.assertFalse(any(path.exists() for path in old))
             self.assertFalse((output_dir / "tmp" / "tmpabc").exists())
