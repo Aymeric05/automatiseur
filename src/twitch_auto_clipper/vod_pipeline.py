@@ -67,6 +67,8 @@ MAX_STILL_SHARE = 0.5
 # The score a VOD's best moment is assumed to reach before Gemini sees it: if even that could not
 # enter the reserve, the VOD costs no transcription and no Gemini request.
 BEST_POSSIBLE_SCORE = 95
+# One length per band the ranking gives points to (performance.features): trimming may end in any of them.
+LENGTHS_TRIED = (20.0, 32.0, 50.0)
 # Music in a moment (shares of its frames, see music.py): beyond these, a non-game moment has
 # music (a song sung shows only in the whole sound, an instrumental best once the voices are
 # removed); a game's own soundtrack reaches 0.4-0.5 once voices are removed, hence its own bar.
@@ -198,6 +200,27 @@ class VODAutomationPipeline:
                 "channel": short_channel(None, game_name)}
         return self.reserve_gate(best, login, vod_id, clip_budget)
 
+    def _any_could_enter_reserve(
+        self, moments: tuple[dict[str, Any], ...], login: str, vod_id: str, clip_budget: int, game_name: str,
+    ) -> bool:
+        """Whether one of these untrimmed moments could enter a reserve, whatever its final length and,
+        on a game stream, whatever channel its picture sends it to."""
+        if self.reserve_gate is None:
+            return True
+        for moment in sorted(moments, key=lambda m: -float(m.get("gemini_score") or 0)):
+            channels = {short_channel(None, game_name)}
+            if moment.get("gemini_video_game") is True:
+                channels = {"gaming"}
+            elif self.focus_finder is not None and game_name.lower() not in IRL_CATEGORIES:
+                channels = {"gaming", "irl"}
+            start = float(moment["start"])
+            if any(
+                self.reserve_gate({**moment, "channel": channel, "end": start + seconds}, login, vod_id, clip_budget)
+                for channel in sorted(channels) for seconds in LENGTHS_TRIED
+            ):
+                return True
+        return False
+
     def _run(self, acquisition: VODAcquisitionResult, timings: dict[str, float]) -> VODAutomationResult:
         vod_id = acquisition.vod_id
         started = [time.monotonic()]
@@ -301,6 +324,14 @@ class VODAutomationPipeline:
             return VODAutomationResult(
                 vod_id, "completed", processing, selection,
                 message="Aucun moment assez interessant pour un Short.",
+            )
+
+        # Trimming and framing cost Gemini requests: none for a VOD whose moments would all be refused after them.
+        if not self._any_could_enter_reserve(selection.selected, processing.broadcaster_login, vod_id,
+                                             processing.clip_budget, processing.game_name):
+            return VODAutomationResult(
+                vod_id, "completed", processing, selection,
+                message="Aucun moment assez bon pour une reserve, avant le trim.",
             )
 
         # How many moments each step keeps, logged for the daily optimization loop.

@@ -202,6 +202,22 @@ class VODAutomationPipelineTests(unittest.TestCase):
         self.assertEqual(self.transcriptions, 0)
 
     @patch("twitch_auto_clipper.vod_highlights.select_candidates", side_effect=fake_gemini)
+    def test_moments_that_could_not_enter_the_reserve_are_not_sent_to_the_trim(self, gemini):
+        pipeline = self._pipeline()
+        trims = []
+        pipeline.moment_trimmer = lambda moments, sentences, streamer, guide: trims.append(1) or [{} for _ in moments]
+        # Before any moment is known the VOD has its chance; then only a length of about 20 s would do, or nothing.
+        for shortest, trimmed in ((0.0, 0), (25.0, 1)):
+            pipeline.reserve_gate = lambda moment, login, vod_id, budget, ahead=0: (
+                "gemini_justification" not in moment and "source" not in moment
+                or moment["end"] - moment["start"] < shortest
+            )
+            result = pipeline.run(self._acquisition(budget=2))
+            self.assertEqual(result.status, "completed", format_vod_automation_result(result))
+            self.assertEqual(len(trims), trimmed)
+            self.assertEqual("avant le trim" in result.message, not trimmed)
+
+    @patch("twitch_auto_clipper.vod_highlights.select_candidates", side_effect=fake_gemini)
     def test_a_game_moment_found_by_voice_emotion_alone_is_never_rendered(self, gemini):
         pipeline = self._pipeline()
         pipeline.skip_gaming_emotion = True

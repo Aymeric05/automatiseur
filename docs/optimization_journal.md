@@ -58,6 +58,9 @@ Shorts and channels), the date seen first and last. Strengthen, weaken or remove
 evidence comes; turn a strong line into an A/B test, then into the app's default.
 
 ### LiveActions! (gaming)
+- Concurrents (2027-01-02, 18 Shorts du 12-27 au 12-29, 3 streamers) : CaseOh en haut (animation sur lui 2.9x, arbre 2.2x) et en bas (achat 0.33x, Wordle 0.57x), WoW de 0.63x a 1.58x : rien de net.
+  Production : sur 55 VOD analysees le 01-01 (2 chaines), 27 n'ont aucun moment admis en reserve (TheBurntPeanut 5/5, Lacy 4/4, Jasontheween 3/3), apres un trim Gemini paye pour rien : corrige.
+  7 j : chat 59 pub/25 res/34 jetes (29 % jetes) vs transcript 8/3/25 (69 %), 7e releve de suite.
 - Concurrents (2026-12-30, 32 Shorts du 12-21 au 12-27, 3 streamers) : hauts = Wordle CaseOh (5.3-7.3x, mais aussi 0.75-0.87x) et Sodapoppin (addon "Wuber" 4.6x),
   bas = sujets hors jeu (0.47-0.53x), message de viewer a l'ecran (0.14x). Duree 96 vs 100 s : ne separe rien. Regle anti-Wordle retiree du guide.
   Production 7 j : chat 50 pub/24 res/43 jetes (37 % jetes) vs transcript 19/5/69 (74 %), 4e releve de suite depuis le 12-26.
@@ -280,6 +283,8 @@ evidence comes; turn a strong line into an A/B test, then into the app's default
   10 envois/jour, le surplus vieillit et sort du top 30. Piste : plafonner les rendus par VOD (a mesurer).
 
 ### PeakMoments (irl)
+- Concurrents (2027-01-02, 27 Shorts du 12-27 au 12-29) : hauts = Asmongold (3-9.8x, visage + video ou image commentee), bas = Hasan politique (0.05-0.25x, sauf un a 1.7x)
+  et Kai Cenat qui ouvre des cadeaux (0.12-0.19x, 8-12 s, sans chute) : confirme 12-23 et 12-30. Production 7 j : Just Chatting 24 pub/12 res/46 jetes (56 % jetes).
 - Concurrents (2026-12-30, 57 Shorts du 12-21 au 12-27) : hauts = Asmongold (3-26x) et Kai Cenat sur place (3-12x, 14-30 s), bas = Asmongold (0.3-0.5x), Hasan politique
   et invite assis (0.13-0.34x). Duree 45 vs 53 s. Production 7 j : Just Chatting 20 pub/8 res/55 jetes (66 % jetes).
 - Concurrents (2026-12-29, titres de 45 Shorts du 12-22 au 12-26) : hauts = Asmongold (15-26x) et Kai Cenat et sa Lambo (12x), bas = Asmongold (0.3-0.5x) et invites assis de
@@ -486,6 +491,7 @@ ones, and moves them to the entries.
 
 | Since | Change | Expected effect | Metric to watch | Verdict |
 |---|---|---|---|---|
+| 2027-01-02 | Reserve check before the trim (vod_pipeline._any_could_enter_reserve): a VOD none of whose moments could enter a reserve, whatever their final length and channel, stops before the trim and framing requests | up to ~27 trim requests a day saved (27 of 55 VODs on 2027-01-01), keys last longer, more VODs analysed | "avant le trim" against "pour entrer dans une reserve" in the log, hour the keys close, VODs completed per 24 h | pending |
 | 2026-12-31 | Peak Live Moments 4 -> 1 upload a day until 2027-01-15 (owner, IRL_SLOW_UNTIL) | YouTube tests the channel again after the burst of 12-21 | median views_3d of the Shorts since 2027-01-01 (before: 4; normal: ~1100) | pending, verdict on 2027-01-15 |
 | 2026-12-31 | Old PeakMoments channel tried again, 3 uploads a day (owner, cli.OLD_IRL_*) | a channel left at rest for 14 days gets views again | its Shorts over 600 views at 3 days (before: median 4) | pending, verdict on 2027-01-15 |
 | 2027-01-01 | Fix (twitch.seek_input): past 26.5 h of a live, FFmpeg reads a short playlist around the moment (Twitch's clock restarts at 0 there: it read the whole rest of the live) | no more 30 min render timeouts nor empty Shorts on 48 h streams; ~15 h of worker time a day given back | "FFmpeg interrompu", "video vide" and "partial" in the log, VODs rendered per 24 h | pending |
@@ -562,6 +568,16 @@ ones, and moves them to the entries.
 | 2026-11-02 | Trimming reecrit (hors boucle): debut/fin cales sur un sujet complet, Shorts gardent leurs mots parles | moins de debuts/fins incomplets | coherence du rapport (debut/fin), controle qualite Gemini | pending (aucune donnee encore) |
 
 ## Entries
+
+### 2027-01-02 - controle de la reserve avant le trim (Gemini economise)
+
+- App (les 2 chaines) : le correctif des 26 h 30 tient : les 3 parties bloquees sont finies en 1 a 7 min de rendu, 0 "FFmpeg interrompu" depuis. 55 VOD analysees, 23 avec des Shorts rendus
+  (18 la veille), malgre ~11 h sans app (arret de Windows vers 05 h, retour a 15:42). Les 4 cles fermees vers 22 h locale, 13 VOD en attente de Gemini : pas de palier. 27 VOD sans aucun moment
+  admis passaient quand meme par le trim : arretees avant maintenant (test ajoute, app relancee). Gain a mesurer demain.
+- Gaming : coherence 4/4. 10 publies/24 h. gaming_short_no_intro_v1, vues a 3 j : A 834 (20 mesures, 1 > 2000), B 1010 (26, 2 > 2000, dont un a 13207) : attente de 40.
+- IRL : coherence 3/4 (appel Claire Valdez coupe juste apres la reponse). 1 publie/24 h (limite respectee). Un Short du 12-31 (Lacy) a 561 vues a 1 j, les autres 0 a 2. Ancienne chaine :
+  3 publies/24 h, 6 en tout, 3 mesures, 0 au-dessus de 600 (0 a 1 vue). Tests v2 toujours en pause.
+- Instagram 10/10, Facebook 10/10, TikTok 4 (limite du jour), 0 copyright dans le log. Guide concurrents le 2027-01-06.
 
 ### 2027-01-01 - Shorts au-dela de 26 h 30 de live (corrige) ; audio coupe retelecharge
 
@@ -661,19 +677,9 @@ ones, and moves them to the entries.
   (0 % de pings perdus). Depuis le reveil : Instagram 5/6, Facebook 5/6 (1 coupure DNS chacun), 0 copyright dans le log.
   Les "HTTP 403" de yt-dlp ne font perdre aucun moment (un controle impossible garde le moment).
 
-### 2026-12-26 - aucun changement ; PC en veille 37 h
+### earlier (2026-10-23 to 2026-12-26)
 
-- Gaming : coherence 3/4 (1 fin sur "What is that?"). 0 publie/24 h (PC eteint) ; 14 publies le 12-25 de 01 h a 09 h.
-  gaming_short_no_intro_v1 : A 0, B 5 mesures : attente ; pas de 2e test, pour ne pas le brouiller.
-- IRL : coherence 3/4 (1 debut en pleine reponse, "Oh my god Yeah, I was like"). 0 publie/24 h. Tests v2 : no_emotion A 7 / B 4,
-  no_chat A 11 / B 0 : attente. Guide concurrents a refaire le 12-30.
-- PC : debranche et capot ferme le 12-25 a 09:20, puis veille prolongee, reveil le 12-26 a 23:00. Le 12-24, 3 ecrans bleus 0x133
-  (DPC_WATCHDOG_VIOLATION, 15:47, 16:55, 18:58), cause non cherchee. Au reveil : Wi-Fi a 36 %, 50-66 % de pings perdus (routeur compris),
-  Twitch et YouTube injoignables, 1 envoi echoue (garde en reserve). Avant l'arret : 47 VOD terminees de 01 h a 09 h 20 le 12-25,
-  25 renvois Gemini (503 puis quota). Jour non mesurable, pas de palier. Instagram 14/14, Facebook 14/14, 0 copyright dans le log.
-
-### earlier (2026-10-23 to 2026-12-25)
-
+- 12-26 : aucun changement ; PC en veille 37 h, 3 ecrans bleus 0x133 le 12-24 (cause non cherchee), Wi-Fi a 36 % au reveil ; 47 VOD terminees de 01 h a 09 h 20 le 12-25.
 - 12-25 : coupures reseau du PC (DNS, Wi-Fi) du 12-24 12 h au 12-25 00:52, 4 VOD/24 h ; Asmongold assis qui commente en haut chez les concurrents (3.6-20.7x), a reconfirmer.
 - 12-23 (proprietaire) : Instagram en 720p30, 3 essais ; signaler les ProcessingFailedError au-dela de ~10 %.
 - 12-23 : MemoryError sans redemarrage corrige (code 3) ; guide hebdo refait ; coiffeuse retiree des concurrents.
